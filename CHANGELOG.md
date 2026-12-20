@@ -1,0 +1,25 @@
+# Changelog
+
+## Unreleased
+
+## 0.1.0
+
+- First release of Bases Board Toolbox, based on Bases Kanban Toolbox 1.0.2.
+- Compact cards: long titles wrap, each card is as tall as the properties it shows, and listed properties hide when they are empty.
+- Card padding and Line spacing sliders set the space inside cards, from 0 to 16 px.
+- A setting hides the property labels on cards, and cards get shorter.
+- Date colors: a date property on cards is red for today and past dates, orange for the next 4 days, and shows the delay such as in 3 days, with a text and an optional background color picker for late and near dates.
+- Tag colors: give a tag, or every tag under a prefix such as who/, its own color on cards, with one row and a color picker per tag.
+- Card colors: a property value, such as a high priority, colors the whole card, with one row and a color picker per value.
+- Checklist progress: the card title shows how many tasks of the note are done, such as 2/5.
+- Card click: open a card in a popup over the board, a pane on the right, a new tab or the board's tab.
+- Card popup with the note's properties and live editor; on mobile it opens without the keyboard, and with Vim key bindings Esc first returns to normal mode.
+- Move to column in the card menu.
+- Column dates: a card moved to a column gets today's date in a property, and loses it when it leaves.
+- Faded columns: the cards of listed columns are faded, with the title struck through, the due date hidden and ✅ before the column date.
+- Card limits: set a card limit on a column from its menu; the header shows the count against the limit, in a warning color when over it.
+- Fitted and collapsible columns.
+- Manual card order saved in a number property, with automatic sorting and an Undo last card reorder command.
+- Scroll positions are restored when you go back to a board.
+- A settings tab for every feature, applied to open boards right away and found by settings search.
+- Support for Obsidian 1.14.0 and newer, on desktop and mobile.

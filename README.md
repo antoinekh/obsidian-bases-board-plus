@@ -1,0 +1,161 @@
+# Bases Board Toolbox
+
+Improve native Bases Kanban boards: compact cards, manual card order, card colors, date and tag colors, column dates, card limits, checklist progress and more.
+
+It extends Obsidian's built-in Bases Kanban layout and does not add a separate view.
+
+![A Bases Kanban board with compact cards, fitted columns, an empty Due property hidden, and a collapsed done column](docs/screenshot.png)
+
+## Features
+
+Every feature has its own switch in the settings, and changes apply to open boards right away.
+
+### Compact cards
+
+Each card is only as tall as the properties it actually shows, with the normal gap between cards. Long titles wrap onto as many lines as they need instead of being cut off, and the card grows to fit. Title heights are measured with the board's own font and column width. Scrolling, embedded Bases and drop markers follow the compact rows. Covers and other properties keep their space.
+
+You can list properties under **Hide when empty**, for example `Reference, Due`. On a card where one of them has no value, it is hidden and the card gets shorter.
+
+### Card spacing
+
+Move the **Card padding** slider for the space above and below the lines of a card, and the **Line spacing** slider for the space between them, from 0 to 16 px. Obsidian uses 8 px for both. Boards change while you move a slider, and card heights follow, with or without compact cards.
+
+### Hide property labels
+
+Turn on **Hide property labels** to show only the values on a card, without the property name above each one. Every property row gets shorter, with or without compact cards. Off by default.
+
+### Date colors
+
+Enter a date property under **Date colors**, for example `due`. On every card that shows it, a date of today or earlier is red, and a date in the next 4 days is orange; change the number under **Days ahead**, and the two colors with the **Late date color** and **Near date color** pickers. Turn on **Date backgrounds** to show these dates on a colored pill, and choose its colors with **Late date background** and **Near date background**. The delay follows the date, such as `today`, `tomorrow`, `in 3 days` or `2 days ago`. The property can be a note property, a formula that gives a date, or a file date. Cards in faded columns are finished, so their date is hidden. This needs compact cards; without them, the date shows with no color and no delay.
+
+### Tag colors
+
+**Tag colors** has one row per tag, with a color picker. Click **+** to add a tag, such as `urgent` or `who/`, and the delete button of a row to remove it. A tag on a card gets its color as text, with a light background. A tag that ends with `/` colors every tag under it, such as `#who/ana`. An exact tag wins over a prefix, and a longer prefix over a shorter one. Case is ignored.
+
+### Card colors
+
+Enter a property under **Card color property**, for example `priority`. **Card colors** has one row per value, such as `high`, with a color picker; click **+** to add a value. A card whose value has a color gets a light tint of it. The card does not have to show the property. For a list property, the first value with a color wins. Case is ignored.
+
+### Checklist progress
+
+Turn on **Checklist progress** to show how many tasks of a card's note are done, such as `2/5`, at the end of the title. The count turns green when every task is done. A note without tasks shows no count. The count comes from Obsidian's metadata cache, so no file is read. A title with a count keeps a little space at its end for it, so the count never covers the title; other titles keep their full width. Off by default.
+
+### Card click
+
+**Card click** chooses where a click or tap on a card opens its note:
+
+- **Popup over the board**, the default, described below.
+- **Pane on the right**: the note opens in the pane to the right of the board, and the board stays visible. A pane that is already there is used again, unless it is pinned. Otherwise the board's pane is split. On phones the note opens in a new tab.
+- **New tab**: the note opens in a new tab.
+- **Obsidian default**: the note replaces the board in its tab.
+
+Links inside a card and Cmd/Ctrl/Shift/Alt-clicks keep Obsidian's behaviour with every choice.
+
+### Card popup
+
+With **Popup over the board**, clicking or tapping a card opens its note in a popup over the board instead of replacing the board in its tab. The popup shows the note's title, its editable properties and the live editor. Your edits save as usual, and any pending change is written when the popup closes. On mobile the note opens without the keyboard; tap its text to edit. **Open note** opens it in the board's tab like the native click, and Back returns you to the board. Following a link to a note also closes the popup; web links leave it open.
+
+### Move to column
+
+Right-click a card, or on mobile press and hold it and release without moving, and choose **Move to column** to send it to any other column, collapsed ones included. The move goes through Obsidian's own Kanban move, so it updates the grouping property (or moves the file when the board groups by folder) exactly like dragging the card across. Read-only boards and cards that can't be moved get no item.
+
+### Column dates
+
+List columns and date properties under **Column dates**, for example `done: done`. A card that you drag or move to the `done` column gets today's date in its `done` property, unless it already has one. A card that leaves the column loses the date. The date is written with the move, in the same change. Obsidian's Undo of the move puts the card back but keeps the date. A status that you edit by hand in the note gets no date. Boards grouped by folder get no date.
+
+### Faded columns
+
+List columns under **Faded columns**, for example `done`. Their cards are faded, and the title is struck through, so finished work is easy to tell apart. When **Column dates** writes a date for the column, for example `done: done`, that date shows ✅ before it on the column's cards.
+
+### Card limits
+
+Turn on **Card limits**, then right-click a column header and choose **Set card limit** to limit the work in progress, for example 6 cards in `ongoing`. The header shows the count against the limit, such as `7/6`, in a warning color when the column has more cards than its limit. A limit never blocks a move. Leave the prompt empty to remove the limit. Limits are saved per Base file, view and column in the plugin's data, not in the `.base` file, and follow Base renames.
+
+### Fitted columns
+
+Each column ends just below its last card instead of filling the whole board height, and scrolls once it reaches the bottom. While you drag a card, every column fills the board again, so a short or empty column is still an easy drop target.
+
+### Collapsible columns
+
+Each column header gets a chevron. Click it to collapse the column into a narrow strip showing its name and card count, and click the strip to expand it again. Collapsed state is saved per Base file and view in the plugin's data, not in the `.base` file, and follows Base renames. You can still drop cards onto a collapsed column.
+
+### Manual card order
+
+Drag a card up or down within a column, and the column's order is saved in a number property on each note, `Position` by default. The column is numbered 1..N in the order you made. Notes without the property get one on the next drop, and the **Undo last card reorder** command restores the previous values if the cards haven't been edited since.
+
+The first time you reorder a card on a board that isn't sorted by the order property, the plugin numbers the column and then sorts the board by that property, ascending. This changes the sort saved in the board's `.base` file. Other columns follow their existing values until you reorder them. Undo restores the values, not the sort. Turn off **Sort boards automatically** if you'd rather set the sort yourself: then ordering only works on boards whose first sort is the order property, ascending.
+
+Ordering isn't available on a board with a search or a result limit, or in a column with more than 500 cards: drops there keep Obsidian's behaviour. When a card's order value isn't a number or its grouping value is a list, a drop leaves the order unchanged and a notice says why. Moves between columns keep Obsidian's behaviour.
+
+### Scroll position
+
+Open a card in the board's tab and go Back, and you return to the same horizontal position and to each column's vertical position. Switching away from the board's tab and back keeps them too. Nothing is written to disk.
+
+## Settings
+
+| Group | Setting | Default |
+|---|---|---|
+| Cards | Compact cards | On |
+| Cards | Hide when empty | Empty |
+| Cards | Hide property labels | Off |
+| Cards | Card padding | 8 px |
+| Cards | Line spacing | 8 px |
+| Cards | Date colors | Empty |
+| Cards | Days ahead | 4 |
+| Cards | Late date color | Red, #e93147 |
+| Cards | Near date color | Orange, #ec7500 |
+| Cards | Date backgrounds | Off |
+| Cards | Late date background | Light red, #fde2e4 |
+| Cards | Near date background | Light orange, #fdebd3 |
+| Cards | Card color property | Empty |
+| Tag colors | One row per tag | None |
+| Card colors | One row per value | None |
+| Cards | Checklist progress | Off |
+| Cards | Card click | Popup over the board |
+| Cards | Move to column | On |
+| Columns | Fit columns to cards | On |
+| Columns | Collapsible columns | On |
+| Columns | Column dates | Empty |
+| Columns | Faded columns | Empty |
+| Columns | Card limits | Off |
+| Card order | Manual card order | On |
+| Card order | Order property | `Position` |
+| Card order | Sort boards automatically | On |
+| Navigation | Restore scroll position | On |
+
+The settings show up in Obsidian's settings search. Changing compact cards, fit columns to cards, collapsible columns or restore scroll position resets the remembered scroll positions on open boards.
+
+## Requirements
+
+Obsidian 1.14.0 or newer, on desktop and mobile. The plugin hooks into Kanban internals and checks them first. If a future Obsidian release changes those internals, the affected feature falls back to native behaviour.
+
+## Installation
+
+From Community plugins in Obsidian, once the plugin is listed there.
+
+Manually: download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/antoinekh/obsidian-bases-board-toolbox/releases/latest) into `<vault>/.obsidian/plugins/bases-board-toolbox/`, then enable the plugin under Community plugins.
+
+## Privacy
+
+No network requests and no background note scans. Notes and files are written only by actions you take. Reordering writes the order property, and with automatic sorting also the board's sort in its `.base` file. Move to column uses Obsidian's own move, which changes the grouping property or moves the file. Column dates add or remove a date property in the same write as a move. Edits in the card popup save to the note like any editor.
+
+## Development
+
+```bash
+npm install
+npm run dev        # watch build to main.js
+npm run check      # lint, tests, build
+OBSIDIAN_VAULT=/path/to/vault npm run install:vault
+```
+
+To release, run `npm version <x.y.z>`, then push the tag. The release workflow attaches `main.js`, `manifest.json` and `styles.css`.
+
+## Credits
+
+Bases Board Toolbox starts from [Bases Kanban Toolbox](https://github.com/prof18/bases-kanban-toolbox) 1.0.2 by Marco Gomiero, MIT: compact cards, fitted and collapsible columns, manual card order, the card popup, Move to column and scroll restore come from it.
+
+The guarded drag adapter and rollback approach are adapted from [Bases Kanban Companion](https://github.com/jeonnewjin/bases-kanban-companion), copyright 2026 wjsyuwls, MIT.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

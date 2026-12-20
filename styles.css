@@ -1,0 +1,245 @@
+.bases-kanban-card.bkt-wrap .bases-kanban-card-property.mod-title .bases-kanban-card-line {
+  white-space: normal;
+  line-height: 1.4;
+  height: auto;
+  max-height: none;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  text-overflow: clip;
+}
+
+.bases-kanban-container.bkt-hide-labels .bases-kanban-card-label {
+  display: none;
+}
+
+.bases-kanban-container.bkt-spacing .bases-kanban-card {
+  padding-block: var(--bkt-card-padding);
+  gap: var(--bkt-card-gap);
+}
+
+.bkt-order-marker {
+  position: fixed;
+  height: 3px;
+  background: var(--interactive-accent);
+  box-shadow: 0 0 0 1px var(--background-primary);
+  pointer-events: none;
+  z-index: 10000;
+}
+
+.bkt-collapse {
+  --icon-size: var(--icon-s);
+  --icon-stroke: var(--icon-s-stroke-width);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-inline-start: calc(-1 * var(--size-4-1));
+  color: var(--text-faint);
+}
+
+.bases-kanban-column-header:hover .bkt-collapse {
+  color: var(--text-muted);
+}
+
+/* Columns end below their last card, and collapsed strips below their title;
+   native stretches every column to the board height. */
+.bases-kanban-container.bkt-fit:not(.bkt-dragging) > .bases-kanban-column {
+  bottom: auto !important;
+  max-height: calc(100% - var(--bkt-pad-block, 0px));
+}
+
+.bases-kanban-container.bkt-fit:not(.bkt-dragging) > .bases-kanban-column:not(.bkt-collapsed) > .bases-kanban-column-content {
+  flex: 0 1 auto;
+}
+
+.bases-kanban-column.bkt-collapsed .bases-kanban-column-content,
+.bases-kanban-column.bkt-collapsed .bases-kanban-column-footer,
+.bases-kanban-column.bkt-collapsed .bases-kanban-column-create {
+  display: none;
+}
+
+.bases-kanban-column.bkt-collapsed .bases-kanban-column-header {
+  flex: 0 1 auto;
+  min-height: 0;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--size-4-2) 0;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.bases-kanban-column.bkt-collapsed .bkt-collapse {
+  margin: 0;
+}
+
+.bases-kanban-column.bkt-collapsed .bases-group-heading {
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-height: 0;
+}
+
+.bases-kanban-column.bkt-collapsed .bases-kanban-column-count {
+  order: -1;
+}
+
+/* Faded columns: their cards read as finished. */
+.bases-kanban-column.bkt-faded .bases-kanban-card {
+  opacity: 0.55;
+}
+
+.bases-kanban-column.bkt-faded .bases-kanban-card-property.mod-title .bases-kanban-card-line {
+  text-decoration: line-through;
+  color: var(--checklist-done-color);
+}
+
+/* The finish date of a card in a faded column. */
+.bases-kanban-card-property.bkt-finish-date .bases-kanban-card-line:not(:empty)::before {
+  content: "✅ ";
+}
+
+/* Date colors: late and near dates, with the delay after the value. */
+.bases-kanban-card-property.bkt-date-late .bases-kanban-card-line {
+  color: var(--bkt-date-late);
+}
+
+.bases-kanban-card-property.bkt-date-soon .bases-kanban-card-line {
+  color: var(--bkt-date-soon);
+}
+
+/* The pill's margin and padding add up to the native side padding of the line, so the date stays in line with the other values. */
+.bases-kanban-container.bkt-date-backgrounds :is(.bkt-date-late, .bkt-date-soon) .bases-kanban-card-line {
+  width: fit-content;
+  max-width: calc(100% - 2 * var(--size-4-1));
+  margin-inline: var(--size-4-1);
+  padding-inline: var(--size-4-1);
+  border-radius: var(--radius-s);
+}
+
+.bases-kanban-container.bkt-date-backgrounds .bkt-date-late .bases-kanban-card-line {
+  background-color: var(--bkt-date-late-background);
+}
+
+.bases-kanban-container.bkt-date-backgrounds .bkt-date-soon .bases-kanban-card-line {
+  background-color: var(--bkt-date-soon-background);
+}
+
+.bkt-date-delay {
+  margin-inline-start: var(--size-4-1);
+  font-size: var(--font-ui-smaller);
+  opacity: 0.8;
+}
+
+.bkt-date-delay::before {
+  content: "· ";
+}
+
+/* Tag colors: one color sets the text, background and border of a tag. */
+a.tag.bkt-tag-color {
+  --tag-color: var(--bkt-tag);
+  --tag-color-hover: var(--bkt-tag);
+  --tag-background: color-mix(in oklch, var(--bkt-tag) 15%, transparent);
+  --tag-background-hover: color-mix(in oklch, var(--bkt-tag) 25%, transparent);
+  --tag-border-color: color-mix(in oklch, var(--bkt-tag) 20%, transparent);
+  --tag-border-color-hover: color-mix(in oklch, var(--bkt-tag) 30%, transparent);
+}
+
+/* Card colors: a light tint of the whole card. */
+.bases-kanban-card.bkt-card-color {
+  --bases-kanban-card-background: color-mix(in oklch, var(--bkt-card) 10%, var(--background-primary));
+}
+
+/* Checklist progress: only a title with a count keeps space for it, with the card margin of the labels after it. */
+.bases-kanban-card-property.mod-title .bases-kanban-card-line.bkt-has-progress {
+  padding-inline-end: calc(3.5em + var(--size-4-2));
+}
+
+.bkt-progress {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: var(--size-4-2);
+  color: var(--text-faint);
+  font-weight: var(--font-normal);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.bkt-progress.is-complete {
+  color: var(--color-green);
+}
+
+/* The name and color fields of the color dialog. */
+.bkt-color-row {
+  display: flex;
+  gap: var(--size-4-2);
+  align-items: center;
+}
+
+.bkt-color-row input[type="text"] {
+  flex: 1;
+}
+
+/* Card limits: the count turns to a warning color past the limit. */
+.bkt-limit {
+  color: var(--text-faint);
+}
+
+.bases-kanban-column.bkt-over-limit .bases-kanban-column-count,
+.bases-kanban-column.bkt-over-limit .bkt-limit {
+  color: var(--text-warning);
+  font-weight: var(--font-semibold);
+}
+
+.bkt-limit-input {
+  width: 100%;
+}
+
+/* Card popup: the note opens over the board instead of replacing it. */
+.modal.bkt-card-modal {
+  width: min(760px, 92vw);
+  height: min(85vh, 900px);
+  max-height: 85vh;
+}
+
+.bkt-card-modal .modal-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+
+.bkt-card-actions {
+  display: flex;
+  justify-content: flex-start;
+  padding-bottom: var(--size-4-2);
+  padding-inline-end: var(--size-4-8);
+}
+
+.bkt-card-open {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-1);
+  --icon-size: var(--icon-s);
+}
+
+.bkt-card-note.markdown-embed {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+.bkt-card-note.markdown-embed .markdown-embed-content {
+  max-height: none;
+}
+
+.is-phone .modal.bkt-card-modal {
+  width: 100vw;
+  height: 100%;
+  /* Bottom sheet that stops below the status bar, like Obsidian's own. */
+  max-height: calc(100% - var(--safe-area-inset-top));
+  margin-top: auto;
+}
