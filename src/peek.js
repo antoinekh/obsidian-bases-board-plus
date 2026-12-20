@@ -17,8 +17,10 @@ function hasSelection(el) {
   }
   return false;
 }
+// A plain click, or Enter on a focused card, which native Kanban also opens.
+const opensCard = event => (event.type === 'keydown' ? event.key === 'Enter' && !event.isComposing && !event.repeat : event.button === 0);
 export function cardTarget(event, views) {
-  if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return null;
+  if (event.defaultPrevented || !opensCard(event) || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return null;
   const target = event.target;
   if (!target?.closest || target.closest('a, input, textarea, [contenteditable="true"]')) return null;
   const context = cardContext(views, target);

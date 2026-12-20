@@ -150,6 +150,7 @@ export default class BasesBoardPlus extends Plugin {
       this.documents.add(doc);
       // Native card clicks skip prevented events, so this replaces navigation.
       this.registerDomEvent(doc, 'click', e => this.clickCard(e), { capture: true });
+      this.registerDomEvent(doc, 'keydown', e => { if (e.key === 'Enter') this.clickCard(e); }, { capture: true });
       // Native card menus fire file-menu while this contextmenu event is dispatched.
       this.registerDomEvent(doc, 'contextmenu', e => {
         this.cardMenu = cardContext(this.liveViews(), e.target);

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Enter on a focused card opens it where Card click says, like a click.
 - Stale cards: a card whose note has not changed for 14 days shows its idle time, such as 16 d idle.
 - Tag filter: click the tag chips above a board to dim the cards without those tags.
 - Board settings: a board can have its own date property, days ahead, column dates, faded columns, card color property and hide when empty, saved in its .base file.

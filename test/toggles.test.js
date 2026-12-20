@@ -232,6 +232,22 @@ test('card popup opens on a plain click only while the feature is on', async () 
   assert.equal(f.plugin.cardModal, null);
 });
 
+test('Enter on a focused card opens it like a click, and other keys stay native', async () => {
+  const f = await wired();
+  const key = (name, extra = {}) => ({ type: 'keydown', key: name, target: f.cardEl, defaultPrevented: false, preventDefault() { this.prevented = true; }, ...extra });
+  const tab = key('Tab');
+  f.doc.listeners.keydown(tab);
+  assert.equal(tab.prevented, undefined);
+  for (const held of [key('Enter', { repeat: true }), key('Enter', { isComposing: true }), key('Enter', { metaKey: true })]) {
+    f.doc.listeners.keydown(held);
+    assert.equal(held.prevented, undefined);
+  }
+  const enter = key('Enter');
+  f.doc.listeners.keydown(enter);
+  assert.equal(enter.prevented, true);
+  assert.notEqual(f.plugin.cardModal, null, 'the popup opens');
+});
+
 test('a click on a card opens it in a new tab or beside the board', async () => {
   const f = await wired();
   const opened = [];

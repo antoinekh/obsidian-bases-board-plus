@@ -54,7 +54,7 @@ Turn on **Stale cards** to mark a card whose note has not changed for 14 days or
 
 ### Card click
 
-**Card click** chooses where a click or tap on a card opens its note:
+**Card click** chooses where a click or tap on a card, or Enter on a focused card, opens its note:
 
 - **Popup over the board**, the default, described below.
 - **Pane on the right**: the note opens in the pane to the right of the board, and the board stays visible. A pane that is already there is used again, unless it is pinned. Otherwise the board's pane is split. On phones the note opens in a new tab.
