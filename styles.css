@@ -145,6 +145,47 @@ a.tag.bkt-tag-color {
   --tag-border-color-hover: color-mix(in oklch, var(--bkt-tag) 30%, transparent);
 }
 
+/* Tag filter: the chip row sits before the Bases view and shows only above a Kanban view; chip rules are scoped to win over the native button style. */
+.bkt-tag-filter {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--size-4-1);
+  padding: var(--size-4-1) var(--size-4-2);
+  overflow-x: auto;
+}
+
+.bkt-tag-filter[hidden],
+.bkt-tag-filter:not(:has(+ .bases-view[data-view-type="kanban"])) {
+  display: none;
+}
+
+.bkt-tag-filter .bkt-chip {
+  height: auto;
+  border: none;
+  padding: var(--size-2-1) var(--size-4-2);
+  border-radius: var(--radius-l);
+  box-shadow: none;
+  background-color: var(--background-modifier-hover);
+  color: var(--bkt-tag, var(--text-muted));
+  font-size: var(--font-ui-smaller);
+  white-space: nowrap;
+}
+
+.bkt-tag-filter .bkt-chip.is-active {
+  background-color: color-mix(in oklch, var(--bkt-tag, var(--interactive-accent)) 25%, transparent);
+  color: var(--bkt-tag, var(--text-normal));
+  font-weight: var(--font-semibold);
+}
+
+.bkt-tag-filter .bkt-chip.mod-clear {
+  background-color: transparent;
+  color: var(--text-faint);
+}
+
+.bases-kanban-card.bkt-dimmed {
+  opacity: 0.3;
+}
+
 /* Card colors: a light tint of the whole card. */
 .bases-kanban-card.bkt-card-color {
   --bases-kanban-card-background: color-mix(in oklch, var(--bkt-card) 10%, var(--background-primary));

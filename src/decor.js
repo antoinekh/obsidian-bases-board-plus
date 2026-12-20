@@ -5,6 +5,7 @@ import { DueState, dateOf, daysUntil, delayText, dueState } from './due.js';
 import { colorTags } from './tags.js';
 import { colorCard, valueColor } from './card-color.js';
 import { checklistCount, markProgress } from './checklist.js';
+import { DIMMED } from './tag-filter.js';
 
 const FADED = 'bkt-faded';
 const FINISH_DATE = 'bkt-finish-date';
@@ -51,6 +52,7 @@ export class BoardDecor {
     this.restores.push(patchMethod(prototype, 'updateVirtualDisplay', this, (manager, instance, method, args) => {
       const result = method.apply(instance, args);
       manager.views.add(instance);
+      manager.options(instance).onPass?.(instance);
       manager.installColumns(instance);
       manager.installCards(instance);
       for (const column of instance.columns || []) {
@@ -87,7 +89,8 @@ export class BoardDecor {
   }
   decorateCard(card) {
     if (!card.entry || !card.props) return;
-    const { dateProperty, soonDays, fadedColumns, columnDates, tagColors, colorProperty, cardColors, checklistProgress } = this.options(card.view);
+    const { dateProperty, soonDays, fadedColumns, columnDates, tagColors, colorProperty, cardColors, checklistProgress, dimmed } = this.options(card.view);
+    card.el?.classList.toggle(DIMMED, Boolean(dimmed?.(card)));
     // The property does not have to be shown on the card.
     if (card.el) colorCard(card.el, colorProperty ? valueColor(valueOf(card.entry, propertyId(colorProperty)), cardColors) : null);
     // A card in a faded column is finished, so its date is no longer a deadline.
@@ -122,7 +125,7 @@ export class BoardDecor {
     for (const view of this.views) {
       for (const column of view.columns || []) { column.containerEl?.classList.remove(FADED); clearLimit(column); }
       for (const card of [...(view.columns || []).flatMap(column => column.items || []), ...(view.unusedItems || [])]) {
-        if (card.el) colorCard(card.el, null);
+        if (card.el) { colorCard(card.el, null); card.el.classList.remove(DIMMED); }
         if (card.props?.[0]?.lineEl) markProgress(card.props[0].lineEl, null);
         card.props?.forEach(prop => { prop.el.classList.remove(FINISH_DATE); markDate(prop, null); if (prop.lineEl) colorTags(prop.lineEl, {}); });
       }

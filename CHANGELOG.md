@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Tag filter: click the tag chips above a board to dim the cards without those tags.
 - Board settings: a board can have its own date property, days ahead, column dates, faded columns, card color property and hide when empty, saved in its .base file.
 - Date menu: set the date property of a card to today, tomorrow, next Monday or in 1 week, or clear it, from the card menu.
 

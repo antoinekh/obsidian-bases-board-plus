@@ -36,6 +36,10 @@ With a property under **Date colors**, right-click a card, or on mobile press an
 
 **Tag colors** has one row per tag, with a color picker. Click **+** to add a tag, such as `urgent` or `who/`, and the delete button of a row to remove it. A tag on a card gets its color as text, with a light background. A tag that ends with `/` colors every tag under it, such as `#who/ana`. An exact tag wins over a prefix, and a longer prefix over a shorter one. Case is ignored.
 
+### Tag filter
+
+A row of chips between the Bases toolbar and the board shows every tag on the board's cards, the most used first, in their tag colors. Click a chip to dim the cards that do not have that tag; click more chips to keep the cards with any of them bright, and **Clear** to show every card again. Cards stay in place, and nothing is written to the `.base` file or the notes. The choice lasts while the pane is open. The row shows only above Kanban views. Turn off **Tag filter** to remove it.
+
 ### Card colors
 
 Enter a property under **Card color property**, for example `priority`. **Card colors** has one row per value, such as `high`, with a color picker; click **+** to add a value. A card whose value has a color gets a light tint of it. The card does not have to show the property. For a list property, the first value with a color wins. Case is ignored.
@@ -128,6 +132,7 @@ The other settings, such as colors and card spacing, are the same on every board
 | Cards | Date backgrounds | Off |
 | Cards | Late date background | Light red, #fde2e4 |
 | Cards | Near date background | Light orange, #fdebd3 |
+| Cards | Tag filter | On |
 | Cards | Card color property | Empty |
 | Tag colors | One row per tag | None |
 | Card colors | One row per value | None |

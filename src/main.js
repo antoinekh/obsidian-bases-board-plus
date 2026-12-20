@@ -6,6 +6,7 @@ import { ScrollMemory } from './scroll.js';
 import { ColumnDates } from './dates.js';
 import { BoardDecor, decorOptions } from './decor.js';
 import { BOARD_KEY, addBoardItem, createBoardModal, withBoard } from './board-settings.js';
+import { TagFilter } from './tag-filter.js';
 import { applyBoardStyle, boardStyle } from './board-style.js';
 import { checklistCount } from './checklist.js';
 import { addLimitItem, columnFromMenu, createLimitModal, limitFor, setLimit } from './limits.js';
@@ -76,13 +77,16 @@ export default class BasesBoardToolbox extends Plugin {
     // CompactLayout owns both compact cards and fitted columns.
     this.compact = f.compactCards || f.fitColumns ? new CompactLayout(view => this.layoutOptions(view)) : null;
     this.collapse = f.collapsibleColumns ? new ColumnCollapse(this.collapsedStore, setIcon) : null;
+    this.tagFilter = this.settings.tagFilter ? new TagFilter(file => this.app.metadataCache.getFileCache(file), () => this.settings.tagColors) : null;
+    const tagFilter = this.tagFilter;
+    const filterOptions = tagFilter ? { onPass: view => tagFilter.render(view), dimmed: card => tagFilter.dims(card.view || card.column?.view, card.entry.file) } : {};
     // Always built: any board can turn on a decor setting in its own settings.
-    this.decor = new BoardDecor(view => decorOptions(this.boardSettings(view)));
+    this.decor = new BoardDecor(view => ({ ...decorOptions(this.boardSettings(view)), ...filterOptions }));
     this.scroll = f.scrollRestore ? new ScrollMemory() : null;
   }
   teardownModules() {
-    this.scroll?.destroy(); this.decor?.destroy(); this.collapse?.destroy(); this.compact?.destroy();
-    this.scroll = this.decor = this.collapse = this.compact = null;
+    this.scroll?.destroy(); this.decor?.destroy(); this.collapse?.destroy(); this.compact?.destroy(); this.tagFilter?.destroy();
+    this.scroll = this.decor = this.collapse = this.compact = this.tagFilter = null;
   }
   // The global settings with the overrides that the board keeps in its .base file.
   boardSettings(view) {
@@ -113,7 +117,7 @@ export default class BasesBoardToolbox extends Plugin {
     }
     const keys = ['compactCards', 'fitColumns', 'collapsibleColumns', 'scrollRestore'];
     const decorBefore = decorOptions(before), decorAfter = decorOptions(this.settings);
-    if (keys.every(key => before.features[key] === f[key])) {
+    if (keys.every(key => before.features[key] === f[key]) && before.tagFilter === this.settings.tagFilter) {
       const layoutKey = settings => JSON.stringify([settings.hideWhenEmpty, settings.dateProperty, settings.fadedColumns, settings.checklistProgress]);
       if (layoutKey(before) !== layoutKey(this.settings)) this.compact?.refresh();
       if (JSON.stringify(decorBefore) !== JSON.stringify(decorAfter)) this.decor?.refresh();

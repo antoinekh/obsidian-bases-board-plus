@@ -52,6 +52,8 @@ export class PluginSettingTab {
   display() {}
   refreshDomState() { this.refreshes = (this.refreshes || 0) + 1; }
 }
+// Frontmatter tags and body tags, each with its #, as Obsidian returns them.
+export const getAllTags = cache => [...(cache.frontmatter?.tags || []).map(tag => '#' + tag), ...(cache.tags || []).map(item => item.tag)];
 // Only the call the plugin makes: today's local date as YYYY-MM-DD.
 export function moment() {
   const date = new Date(), pad = value => String(value).padStart(2, '0');

@@ -465,3 +465,16 @@ test('a board uses the settings kept in its .base file, and the column menu edit
   dialogs[0].onSave({});
   assert.equal('boardToolbox' in stored, false, 'an empty board block is removed');
 });
+
+test('the tag filter dims cards through the card decor, and turns off with its setting', async () => {
+  const f = await fixture();
+  f.plugin.install(f.view);
+  assert.notEqual(f.plugin.tagFilter, null, 'on by default');
+  f.plugin.tagFilter.dims = () => true;
+  f.plugin.decor.decorateCard({ entry: f.group.entries[0], props: [], el: f.cardEl, view: f.view });
+  assert.equal(f.cardEl.classList.contains('bkt-dimmed'), true);
+  await f.plugin.updateSettings(s => { s.tagFilter = false; });
+  assert.equal(f.plugin.tagFilter, null);
+  f.plugin.decor.decorateCard({ entry: f.group.entries[0], props: [], el: f.cardEl, view: f.view });
+  assert.equal(f.cardEl.classList.contains('bkt-dimmed'), false);
+});

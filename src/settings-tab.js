@@ -44,6 +44,7 @@ export class ToolboxSettingTab extends PluginSettingTab {
           control: { type: 'color', key: 'lateBackground', disabled: () => !this.plugin.settings.dateProperty || !this.plugin.settings.dateBackgrounds } },
         { name: 'Near date background', desc: 'The background of the dates in the days ahead.',
           control: { type: 'color', key: 'soonBackground', disabled: () => !this.plugin.settings.dateProperty || !this.plugin.settings.dateBackgrounds } },
+        { name: 'Tag filter', desc: 'Show the tags of the cards above the board. Click tags to dim the cards that have none of them.', control: { type: 'toggle', key: 'tagFilter' } },
         { name: 'Card color property', desc: 'A property whose value colors the whole card, such as priority. Set its colors under Card colors.',
           control: { type: 'text', key: 'colorProperty', placeholder: 'priority' } },
         { name: 'Checklist progress', desc: 'Show how many tasks of the note are done, such as 3/5, at the end of the card title.', control: { type: 'toggle', key: 'checklistProgress' } },
