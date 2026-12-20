@@ -7,6 +7,11 @@ export function dateChoices(now) {
   const toMonday = (8 - now.getDay()) % 7 || 7;
   return [['Today', 0], ['Tomorrow', 1], ['Next Monday', toMonday], ['In 1 week', 7]].map(([title, days]) => ({ title, date: isoDate(plusDays(now, days)) }));
 }
+// Obsidian matches property names whatever their case, so a note that writes Due keeps its key.
+export function propertyKey(front, property) {
+  const lower = property.toLowerCase();
+  return Object.keys(front || {}).find(key => key.toLowerCase() === lower) ?? property;
+}
 // Formulas and file properties are computed, so the card menu cannot set them.
 export const writableProperty = name => Boolean(name) && !/^(file|formula)\./.test(name);
 export function addDateItems(menu, file, property, current, write, now = new Date()) {

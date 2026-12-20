@@ -496,3 +496,16 @@ test('the tag filter dims cards through the card decor, and turns off with its s
   f.plugin.decor.decorateCard({ entry: f.group.entries[0], props: [], el: f.cardEl, view: f.view });
   assert.equal(f.cardEl.classList.contains('bkt-dimmed'), false);
 });
+
+test('the date menu writes the key the note already has, whatever its case', async () => {
+  const f = await wired({ dateProperty: 'due' });
+  const file = f.group.entries[0].file;
+  file.fm.Due = '2026-01-01';
+  f.app.metadataCache.getFileCache = () => ({ frontmatter: file.fm });
+  const menu = f.openMenu();
+  assert.ok(menu.items.some(item => item.title === 'Set due: Clear'), 'the note has a date');
+  await menu.items.find(item => item.title === 'Set due: In 1 week').click();
+  await new Promise(resolve => window.setTimeout(resolve, 0));
+  assert.equal('due' in file.fm, false);
+  assert.match(file.fm.Due, /^\d{4}-\d{2}-\d{2}$/);
+});
