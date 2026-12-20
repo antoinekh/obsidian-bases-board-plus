@@ -1,6 +1,6 @@
 # Bases Board Toolbox
 
-Improve native Bases Kanban boards: compact cards, manual card order, card colors, date and tag colors, column dates, card limits, checklist progress and more.
+Improve native Bases Kanban boards: compact cards, manual card order, date, tag and card colors, a tag filter, column dates, card limits, checklist progress, stale cards, per-board settings and more.
 
 It extends Obsidian's built-in Bases Kanban layout and does not add a separate view.
 
@@ -8,7 +8,7 @@ It extends Obsidian's built-in Bases Kanban layout and does not add a separate v
 
 ## Features
 
-Every feature has its own switch in the settings, and changes apply to open boards right away.
+Every feature is set in the plugin settings, and changes apply to open boards right away. A board can change some of them for itself under **Board settings**.
 
 ### Compact cards
 
@@ -65,7 +65,7 @@ Links inside a card and Cmd/Ctrl/Shift/Alt-clicks keep Obsidian's behaviour with
 
 ### Card popup
 
-With **Popup over the board**, clicking or tapping a card opens its note in a popup over the board instead of replacing the board in its tab. The popup shows the note's title, its editable properties and the live editor. Your edits save as usual, and any pending change is written when the popup closes. On mobile the note opens without the keyboard; tap its text to edit. **Open note** opens it in the board's tab like the native click, and Back returns you to the board. Following a link to a note also closes the popup; web links leave it open.
+With **Popup over the board**, clicking or tapping a card opens its note in a popup over the board instead of replacing the board in its tab. The popup shows the note's title, its editable properties and the live editor. Your edits save as usual, and any pending change is written when the popup closes. On mobile the note opens without the keyboard; tap its text to edit. **Open note** opens it in the board's tab like the native click, and Back returns you to the board. Following a link to a note also closes the popup; web links leave it open. With Vim key bindings on, Esc first returns the editor to normal mode; press it again to close the popup.
 
 ### Move to column
 
@@ -138,13 +138,13 @@ The other settings, such as colors and card spacing, are the same on every board
 | Cards | Near date background | Light orange, #fdebd3 |
 | Cards | Tag filter | On |
 | Cards | Card color property | Empty |
-| Tag colors | One row per tag | None |
-| Card colors | One row per value | None |
 | Cards | Checklist progress | Off |
 | Cards | Stale cards | Off |
 | Cards | Idle days | 14 |
 | Cards | Card click | Popup over the board |
 | Cards | Move to column | On |
+| Tag colors | One row per tag | None |
+| Card colors | One row per value | None |
 | Columns | Fit columns to cards | On |
 | Columns | Collapsible columns | On |
 | Columns | Column dates | Empty |

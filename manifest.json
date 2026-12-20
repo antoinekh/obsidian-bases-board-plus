@@ -3,7 +3,7 @@
   "name": "Bases Board Toolbox",
   "version": "0.1.0",
   "minAppVersion": "1.14.0",
-  "description": "Improve native Bases Kanban boards: compact cards, manual card order, card colors, date and tag colors, column dates, card limits, checklist progress and more.",
+  "description": "Improve native Bases Kanban boards: compact cards, manual card order, date, tag and card colors, a tag filter, column dates, card limits, checklist progress, stale cards, per-board settings and more.",
   "author": "Antoine Keranflec'h",
   "authorUrl": "https://github.com/antoinekh",
   "isDesktopOnly": false
