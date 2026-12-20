@@ -198,7 +198,7 @@ export class CompactLayout {
     }));
   }
   rows(view, column, measurements, titleHeightFor) {
-    const options = this.options();
+    const options = this.options(view);
     return rowsFor(column.group.entries, view.data.properties, measurements, titleHeightFor, options.hideWhenEmpty, options.hiddenIn?.(column) ?? []);
   }
   forColumn(column) {

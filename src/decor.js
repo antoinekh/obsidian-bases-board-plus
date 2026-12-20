@@ -16,11 +16,6 @@ export function decorOptions(settings) {
     colorProperty: settings.colorProperty, cardColors: settings.colorProperty ? settings.cardColors : {},
     checklistProgress: settings.checklistProgress };
 }
-export function decorNeeded(options) {
-  return options.fadedColumns.length > 0 || Object.keys(options.limits).length > 0 || Boolean(options.dateProperty)
-    || Object.keys(options.tagColors).length > 0 || Object.keys(options.cardColors).length > 0
-    || options.checklistProgress;
-}
 // Settings keep note properties without their note. prefix, as the Bases property list shows them.
 const propertyId = name => (/^(file|formula|note)\./.test(name) ? name : 'note.' + name);
 // A formula with an error throws instead of returning a value.
@@ -47,6 +42,8 @@ export class BoardDecor {
     this.options = options; this.now = now; this.restores = []; this.views = new Set();
   }
   install(view) {
+    // Known before its first pass, so a settings change repaints a board that has not drawn yet.
+    if (view.containerEl) this.views.add(view);
     if (this.viewPrototype) return;
     const prototype = Object.getPrototypeOf(view);
     if (typeof prototype.updateVirtualDisplay !== 'function') return;
@@ -90,7 +87,7 @@ export class BoardDecor {
   }
   decorateCard(card) {
     if (!card.entry || !card.props) return;
-    const { dateProperty, soonDays, fadedColumns, columnDates, tagColors, colorProperty, cardColors, checklistProgress } = this.options();
+    const { dateProperty, soonDays, fadedColumns, columnDates, tagColors, colorProperty, cardColors, checklistProgress } = this.options(card.view);
     // The property does not have to be shown on the card.
     if (card.el) colorCard(card.el, colorProperty ? valueColor(valueOf(card.entry, propertyId(colorProperty)), cardColors) : null);
     // A card in a faded column is finished, so its date is no longer a deadline.
@@ -110,7 +107,7 @@ export class BoardDecor {
   }
   decorateColumn(column) {
     if (!column.group || !column.containerEl) return;
-    const options = this.options();
+    const options = this.options(column.view);
     column.containerEl.classList.toggle(FADED, options.fadedColumns.includes(groupKey(column.group)));
     decorateLimit(column, limitFor(options.limits, column.view, column.group));
   }

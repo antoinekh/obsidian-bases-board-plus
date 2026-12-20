@@ -28,13 +28,14 @@ test('turning a module back on rebuilds it and re-renders every connected view',
   assert.ok(f.plugin.collapse.views.has(f.view), 'the rebuilt collapse module laid the view out');
 });
 
-test('wrappers install, unstack when every module is off, and come back', async () => {
+test('wrappers install, follow the modules, and unload to the native method', async () => {
   const f = await fixture();
   const native = f.FakeKanbanView.prototype.updateVirtualDisplay;
   f.plugin.install(f.view);
   assert.notEqual(Object.getPrototypeOf(f.view).updateVirtualDisplay, native);
   await f.plugin.updateSettings(s => { s.features.compactCards = false; s.features.fitColumns = false; s.features.collapsibleColumns = false; s.features.scrollRestore = false; });
-  assert.equal(Object.getPrototypeOf(f.view).updateVirtualDisplay, native);
+  assert.deepEqual([f.plugin.compact, f.plugin.collapse, f.plugin.scroll], [null, null, null]);
+  assert.notEqual(f.plugin.decor, null, 'a board can turn on decor in its own settings');
   await f.plugin.updateSettings(s => { s.features.compactCards = true; s.features.fitColumns = true; s.features.collapsibleColumns = true; s.features.scrollRestore = true; });
   assert.notEqual(Object.getPrototypeOf(f.view).updateVirtualDisplay, native);
   f.plugin.onunload();
@@ -82,21 +83,18 @@ test('column dates read the rules on every move', async () => {
   assert.deepEqual(dates.rules(), { done: 'done' });
 });
 
-test('the column decor exists only while a column is faded, and repaints on a change', async () => {
+test('faded columns repaint on a change without a rebuild', async () => {
   const f = await fixture();
   f.plugin.install(f.view);
-  assert.equal(f.plugin.decor, null);
-  await f.plugin.updateSettings(s => { s.fadedColumns = ['Done']; });
   const decor = f.plugin.decor;
-  assert.notEqual(decor, null);
-  assert.ok(decor.views.has(f.view), 'the rebuilt modules laid the board out');
+  await f.plugin.updateSettings(s => { s.fadedColumns = ['Done']; });
+  assert.equal(f.plugin.decor, decor);
   assert.equal(f.done.containerEl.classList.contains('bkt-faded'), true);
   await f.plugin.updateSettings(s => { s.fadedColumns = ['Todo']; });
   assert.equal(f.plugin.decor, decor, 'a new list only repaints');
   assert.equal(f.done.containerEl.classList.contains('bkt-faded'), false);
   assert.equal(f.column.containerEl.classList.contains('bkt-faded'), true);
   await f.plugin.updateSettings(s => { s.fadedColumns = []; });
-  assert.equal(f.plugin.decor, null);
   assert.equal(f.column.containerEl.classList.contains('bkt-faded'), false);
 });
 
@@ -117,11 +115,10 @@ test('card limits add a column menu item only while they are on, and save the ty
   prompts[0].onSubmit(2);
   await new Promise(resolve => setImmediate(resolve));
   assert.deepEqual(f.plugin.savedData.limits, { 'a.base\u0000Board': { Todo: 2 } });
-  assert.notEqual(f.plugin.decor, null, 'a limit needs the column decor');
   assert.equal(f.column.containerEl.classList.contains('bkt-over-limit'), true, 'three cards over a limit of two');
   assert.deepEqual(Menu.forEvent(rightClick()).items.map(item => item.title), ['Change card limit']);
   await f.plugin.updateSettings(s => { s.columnLimits = false; });
-  assert.equal(f.plugin.decor, null, 'limits turned off keep their values but show nothing');
+  assert.equal(f.column.containerEl.classList.contains('bkt-over-limit'), false, 'limits turned off keep their values but show nothing');
   assert.deepEqual(f.plugin.settings.limits, { 'a.base\u0000Board': { Todo: 2 } });
 });
 
@@ -439,4 +436,32 @@ test('the card menu sets and clears the date property of the note', async () => 
   assert.equal(titles().length, 1);
   await f.plugin.updateSettings(s => { s.dateMenu = true; s.dateProperty = 'formula.deadline'; });
   assert.equal(titles().length, 1, 'a formula cannot be set');
+});
+
+test('a board uses the settings kept in its .base file, and the column menu edits them', async () => {
+  const f = await wired({ dateProperty: 'due', fadedColumns: ['Todo'] });
+  const stored = {};
+  Object.assign(f.view.config, { name: 'Board', get: key => stored[key], set: (key, value) => { if (value === null) delete stored[key]; else stored[key] = value; } });
+  Object.assign(f.view.config, { getViewName: () => 'Board' });
+  f.view.queryController.query = { file: { path: 'a.base' } };
+  assert.equal(f.plugin.boardSettings(f.view), f.plugin.settings, 'no board settings');
+  const { Menu } = await import('obsidian');
+  const event = { target: f.target };
+  f.doc.bubbleListeners.contextmenu(event);
+  const item = Menu.forEvent(event).items.find(entry => entry.title === 'Board settings');
+  const dialogs = [];
+  f.plugin.BoardModal = class { constructor(app, name, raw, globals, onSave) { dialogs.push({ name, raw, globals, onSave }); } open() {} };
+  item.click();
+  assert.deepEqual([dialogs[0].name, dialogs[0].raw, dialogs[0].globals], ['Board', undefined, f.plugin.settings]);
+  dialogs[0].onSave({ dateProperty: 'deadline', fadedColumns: ['Done'] });
+  assert.deepEqual(stored.boardToolbox, { dateProperty: 'deadline', fadedColumns: ['Done'] });
+  const board = f.plugin.boardSettings(f.view);
+  assert.deepEqual([board.dateProperty, board.fadedColumns, board.soonDays], ['deadline', ['Done'], 4]);
+  assert.equal(f.plugin.boardSettings(f.view), board, 'kept until the board or the global settings change');
+  assert.equal(f.plugin.dates.rules(f.view), board.columnDates, 'column dates follow the board');
+  assert.deepEqual(f.plugin.layoutOptions(f.view).hiddenIn(f.done), ['deadline']);
+  f.view.updateVirtualDisplay();
+  assert.deepEqual([f.column.containerEl.classList.contains('bkt-faded'), f.done.containerEl.classList.contains('bkt-faded')], [false, true]);
+  dialogs[0].onSave({});
+  assert.equal('boardToolbox' in stored, false, 'an empty board block is removed');
 });

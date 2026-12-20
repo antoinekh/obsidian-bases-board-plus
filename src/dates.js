@@ -30,7 +30,7 @@ export class ColumnDates {
     if (typeof prototype.moveCardToColumn !== 'function') return;
     this.viewPrototype = prototype;
     this.restores.push(patchMethod(prototype, 'moveCardToColumn', this, async (manager, instance, method, args) => {
-      const [file, key] = args, rules = manager.rules();
+      const [file, key] = args, rules = manager.rules(instance);
       if (!Object.keys(rules).length || instance.isGroupedByFolder || !instance.app?.fileManager) return method.apply(instance, args);
       const from = sourceColumn(instance, file), to = groupKey({ key }), today = manager.today();
       const stamp = front => stampDates(front, rules, from, to, today);

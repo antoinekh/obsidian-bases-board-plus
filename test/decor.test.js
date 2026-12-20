@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { BoardDecor, decorNeeded, decorOptions } from '../src/decor.js';
+import { BoardDecor } from '../src/decor.js';
 
 const classList = () => {
   const names = new Set();
@@ -18,14 +18,6 @@ function board(options) {
   decor.install(view);
   return { view, decor, native, FakeKanbanView, FakeColumn, faded: () => view.columns.map(item => item.containerEl.classList.contains('bkt-faded')) };
 }
-
-test('decor is needed only while a decor setting has a value', () => {
-  const settings = { fadedColumns: [], columnLimits: false, limits: { k: { todo: 2 } }, dateProperty: '', soonDays: 4, tagColors: {}, colorProperty: '', cardColors: { high: 'red' }, checklistProgress: false };
-  assert.equal(decorNeeded(decorOptions(settings)), false, 'limits that are turned off, and colors without a property');
-  for (const change of [{ fadedColumns: ['done'] }, { columnLimits: true }, { dateProperty: 'due' }, { tagColors: { urgent: 'red' } }, { colorProperty: 'priority' }, { checklistProgress: true }]) {
-    assert.equal(decorNeeded(decorOptions({ ...settings, ...change })), true, JSON.stringify(change));
-  }
-});
 
 test('listed columns are faded after every pass and every render', () => {
   let fadedColumns = ['done'];

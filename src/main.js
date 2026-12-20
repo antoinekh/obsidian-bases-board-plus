@@ -4,11 +4,12 @@ import { CompactLayout, slotForRows, boundaryForRows } from './layout.js';
 import { CollapsedStore, ColumnCollapse, groupKey, renameKeys } from './collapse.js';
 import { ScrollMemory } from './scroll.js';
 import { ColumnDates } from './dates.js';
-import { BoardDecor, decorNeeded, decorOptions } from './decor.js';
+import { BoardDecor, decorOptions } from './decor.js';
+import { BOARD_KEY, addBoardItem, createBoardModal, withBoard } from './board-settings.js';
 import { applyBoardStyle, boardStyle } from './board-style.js';
 import { checklistCount } from './checklist.js';
 import { addLimitItem, columnFromMenu, createLimitModal, limitFor, setLimit } from './limits.js';
-import { cardContext, addMoveItems } from './move.js';
+import { cardContext, addMoveItems, columnLabel } from './move.js';
 import { addDateItems } from './date-actions.js';
 import { cardTarget, peekTarget, createCardModal } from './peek.js';
 import { openCard } from './open.js';
@@ -23,6 +24,7 @@ export default class BasesBoardToolbox extends Plugin {
     this.busy = false;
     this.documents = new WeakSet();
     this.views = new Set();
+    this.boards = new WeakMap();
     // The store shares the settings' collapsed object, so a toggle saves everything.
     this.collapsedStore = new CollapsedStore(this.settings.collapsed, () => void this.saveSettings());
     // Hidden from the command palette while manual order is off.
@@ -37,9 +39,10 @@ export default class BasesBoardToolbox extends Plugin {
     }
     this.buildModules();
     // Rules are read on every move, so settings changes never rebuild it.
-    this.dates = new ColumnDates(() => this.settings.columnDates);
+    this.dates = new ColumnDates(view => this.boardSettings(view).columnDates);
     this.CardModal = createCardModal(Modal, setIcon, Platform.isMobile);
     this.LimitModal = createLimitModal(Modal);
+    this.BoardModal = createBoardModal(Modal);
     this.registerEvent(this.app.vault.on('rename', (file, oldPath) => {
       this.collapsedStore.rename(oldPath, file.path);
       const limits = { ...this.settings.limits };
@@ -54,7 +57,7 @@ export default class BasesBoardToolbox extends Plugin {
       if (this.settings.features.moveToColumn) addMoveItems(menu, context, (error, view, moved) => {
         if (typeof view.showError === 'function') view.showError(error, moved); else new Notice('Card not moved: ' + error.message, 8000);
       });
-      if (this.settings.dateMenu) this.addDateMenu(menu, file, this.settings.dateProperty);
+      if (this.settings.dateMenu) this.addDateMenu(menu, file, this.boardSettings(context.view).dateProperty);
     }));
     const registration = this.app.internalPlugins.plugins.bases?.instance?.registrations?.kanban;
     if (registration?.factory) {
@@ -71,17 +74,28 @@ export default class BasesBoardToolbox extends Plugin {
   buildModules() {
     const f = this.settings.features;
     // CompactLayout owns both compact cards and fitted columns.
-    this.compact = f.compactCards || f.fitColumns ? new CompactLayout(() => this.layoutOptions()) : null;
+    this.compact = f.compactCards || f.fitColumns ? new CompactLayout(view => this.layoutOptions(view)) : null;
     this.collapse = f.collapsibleColumns ? new ColumnCollapse(this.collapsedStore, setIcon) : null;
-    this.decor = decorNeeded(decorOptions(this.settings)) ? new BoardDecor(() => decorOptions(this.settings)) : null;
+    // Always built: any board can turn on a decor setting in its own settings.
+    this.decor = new BoardDecor(view => decorOptions(this.boardSettings(view)));
     this.scroll = f.scrollRestore ? new ScrollMemory() : null;
   }
   teardownModules() {
     this.scroll?.destroy(); this.decor?.destroy(); this.collapse?.destroy(); this.compact?.destroy();
     this.scroll = this.decor = this.collapse = this.compact = null;
   }
-  layoutOptions() {
-    const { features, hideWhenEmpty, dateProperty, fadedColumns, checklistProgress } = this.settings;
+  // The global settings with the overrides that the board keeps in its .base file.
+  boardSettings(view) {
+    const raw = view?.config?.get?.(BOARD_KEY);
+    if (!raw) return this.settings;
+    const cached = this.boards.get(view);
+    if (cached?.raw === raw && cached.base === this.settings) return cached.settings;
+    const settings = withBoard(this.settings, raw);
+    this.boards.set(view, { raw, base: this.settings, settings });
+    return settings;
+  }
+  layoutOptions(view) {
+    const { features, hideWhenEmpty, dateProperty, fadedColumns, checklistProgress } = this.boardSettings(view);
     // A card in a faded column is finished, so its date is no longer a deadline.
     const hiddenIn = column => (dateProperty && column.group && fadedColumns.includes(groupKey(column.group)) ? [dateProperty] : []);
     const titleCount = checklistProgress ? entry => checklistCount(this.app.metadataCache.getFileCache(entry.file)).total > 0 : null;
@@ -99,7 +113,7 @@ export default class BasesBoardToolbox extends Plugin {
     }
     const keys = ['compactCards', 'fitColumns', 'collapsibleColumns', 'scrollRestore'];
     const decorBefore = decorOptions(before), decorAfter = decorOptions(this.settings);
-    if (keys.every(key => before.features[key] === f[key]) && decorNeeded(decorBefore) === decorNeeded(decorAfter)) {
+    if (keys.every(key => before.features[key] === f[key])) {
       const layoutKey = settings => JSON.stringify([settings.hideWhenEmpty, settings.dateProperty, settings.fadedColumns, settings.checklistProgress]);
       if (layoutKey(before) !== layoutKey(this.settings)) this.compact?.refresh();
       if (JSON.stringify(decorBefore) !== JSON.stringify(decorAfter)) this.decor?.refresh();
@@ -175,10 +189,16 @@ export default class BasesBoardToolbox extends Plugin {
     });
   }
   columnMenu(event) {
-    const column = this.active && this.settings.columnLimits ? columnFromMenu(this.liveViews(), event.target) : null;
+    const column = this.active ? columnFromMenu(this.liveViews(), event.target) : null;
     if (!column) return;
-    addLimitItem(Menu.forEvent(event), column, limitFor(this.settings.limits, column.view, column.group), (target, limit) => {
+    const menu = Menu.forEvent(event);
+    if (this.settings.columnLimits) addLimitItem(menu, column, limitFor(this.settings.limits, column.view, column.group), (target, limit) => {
       new this.LimitModal(this.app, target, limit, value => void this.updateSettings(s => setLimit(s.limits, target.view, target.group, value))).open();
+    });
+    const { view } = column;
+    if (typeof view.config?.set === 'function') addBoardItem(menu, () => {
+      new this.BoardModal(this.app, view.config.name || columnLabel(column), view.config.get(BOARD_KEY), this.settings,
+        raw => view.config.set(BOARD_KEY, Object.keys(raw).length ? raw : null)).open();
     });
   }
   // Fitted columns are short drop targets, so they fill the board while a card is dragged.

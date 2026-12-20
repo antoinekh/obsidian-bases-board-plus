@@ -95,6 +95,22 @@ Ordering isn't available on a board with a search or a result limit, or in a col
 
 Open a card in the board's tab and go Back, and you return to the same horizontal position and to each column's vertical position. Switching away from the board's tab and back keeps them too. Nothing is written to disk.
 
+### Board settings
+
+Right-click a column header and choose **Board settings** to give one board its own **Date colors** property, **Days ahead**, **Column dates**, **Faded columns**, **Card color property** and **Hide when empty**. An empty field uses the global setting, shown in grey. The values are saved under the view in the board's `.base` file, so they follow renames, copies and sync, and you can also edit them there:
+
+```yaml
+views:
+  - type: kanban
+    name: Board
+    boardToolbox:
+      dateProperty: deadline
+      fadedColumns:
+        - done
+```
+
+The other settings, such as colors and card spacing, are the same on every board.
+
 ## Settings
 
 | Group | Setting | Default |
@@ -128,7 +144,7 @@ Open a card in the board's tab and go Back, and you return to the same horizonta
 | Card order | Sort boards automatically | On |
 | Navigation | Restore scroll position | On |
 
-The settings show up in Obsidian's settings search. Changing compact cards, fit columns to cards, collapsible columns or restore scroll position resets the remembered scroll positions on open boards.
+These are the global settings; a board can change some of them under **Board settings**. The settings show up in Obsidian's settings search. Changing compact cards, fit columns to cards, collapsible columns or restore scroll position resets the remembered scroll positions on open boards.
 
 ## Requirements
 
@@ -142,7 +158,7 @@ Manually: download `main.js`, `manifest.json` and `styles.css` from the [latest 
 
 ## Privacy
 
-No network requests and no background note scans. Notes and files are written only by actions you take. Reordering writes the order property, and with automatic sorting also the board's sort in its `.base` file. Move to column uses Obsidian's own move, which changes the grouping property or moves the file. Column dates add or remove a date property in the same write as a move. Edits in the card popup save to the note like any editor.
+No network requests and no background note scans. Notes and files are written only by actions you take. Reordering writes the order property, and with automatic sorting also the board's sort in its `.base` file. Move to column uses Obsidian's own move, which changes the grouping property or moves the file. Column dates add or remove a date property in the same write as a move. The date menu writes the date property of the card's note. Board settings are written to the board's `.base` file. Edits in the card popup save to the note like any editor.
 
 ## Development
 

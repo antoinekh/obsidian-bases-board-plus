@@ -1,0 +1,62 @@
+import { formatPairs, formatPropertyList, normalizeSettings, parseNameList, parsePairs, parsePropertyList } from './settings.js';
+
+// The view's block in the .base file, so the settings follow the board through renames, copies and sync.
+export const BOARD_KEY = 'boardToolbox';
+const text = value => String(value ?? '').trim();
+export const BOARD_FIELDS = [
+  { key: 'dateProperty', name: 'Date colors', desc: 'The date property to color.', format: text, parse: text },
+  { key: 'soonDays', name: 'Days ahead', desc: 'How many days ahead a date gets the near date color.', format: text, parse: value => (text(value) === '' ? '' : Number(value)) },
+  { key: 'columnDates', name: 'Column dates', desc: 'Column: property pairs, such as done: done.', format: formatPairs, parse: parsePairs },
+  { key: 'fadedColumns', name: 'Faded columns', desc: 'Columns whose cards are faded.', format: formatPropertyList, parse: parseNameList },
+  { key: 'colorProperty', name: 'Card color property', desc: 'The property whose value colors the card.', format: text, parse: text },
+  { key: 'hideWhenEmpty', name: 'Hide when empty', desc: 'Properties to hide on a card when they have no value.', format: formatPropertyList, parse: parsePropertyList },
+];
+const plain = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+// Only the keys a board sets replace the global settings, after the same checks.
+export function boardOverrides(raw) {
+  if (!plain(raw)) return {};
+  const clean = normalizeSettings(raw);
+  return Object.fromEntries(BOARD_FIELDS.filter(field => Object.hasOwn(raw, field.key) && (field.key !== 'soonDays' || clean.soonDays === raw.soonDays))
+    .map(field => [field.key, clean[field.key]]));
+}
+export const withBoard = (settings, raw) => ({ ...settings, ...boardOverrides(raw) });
+export function boardTexts(raw) {
+  const overrides = boardOverrides(raw);
+  return Object.fromEntries(BOARD_FIELDS.map(field => [field.key, Object.hasOwn(overrides, field.key) ? field.format(overrides[field.key]) : '']));
+}
+// An empty field uses the global setting, so it is not stored.
+export function boardFromTexts(texts) {
+  const raw = {};
+  for (const field of BOARD_FIELDS) if (text(texts[field.key]) !== '') raw[field.key] = field.parse(texts[field.key]);
+  return boardOverrides(raw);
+}
+export function addBoardItem(menu, openDialog) {
+  menu.addItem(item => item.setTitle('Board settings').setIcon('lucide-settings-2').setSection('action').onClick(openDialog));
+}
+export function createBoardModal(Modal) {
+  return class BoardModal extends Modal {
+    constructor(app, name, raw, globals, onSave) { super(app); this.name = name; this.raw = raw; this.globals = globals; this.onSave = onSave; }
+    onOpen() {
+      this.setTitle('Board settings: ' + this.name);
+      const texts = boardTexts(this.raw);
+      const inputs = {};
+      for (const field of BOARD_FIELDS) {
+        const row = this.contentEl.createDiv('setting-item');
+        const info = row.createDiv('setting-item-info');
+        info.createDiv({ cls: 'setting-item-name', text: field.name });
+        info.createDiv({ cls: 'setting-item-description', text: field.desc });
+        const global = field.format(this.globals[field.key]);
+        const input = row.createDiv('setting-item-control').createEl('input', { type: 'text', attr: { placeholder: global ? 'Global: ' + global : 'Global: empty' } });
+        input.value = texts[field.key];
+        inputs[field.key] = input;
+      }
+      const buttons = this.contentEl.createDiv('modal-button-container');
+      buttons.createEl('button', { cls: 'mod-cta', text: 'Save' }).addEventListener('click', () => {
+        this.onSave(boardFromTexts(Object.fromEntries(Object.entries(inputs).map(([key, input]) => [key, input.value]))));
+        this.close();
+      });
+      buttons.createEl('button', { text: 'Cancel' }).addEventListener('click', () => this.close());
+    }
+    onClose() { this.contentEl.empty(); }
+  };
+}
