@@ -1,4 +1,4 @@
-# Bases Board Toolbox
+# Bases Board Plus
 
 Improve native Bases Kanban boards: compact cards, manual card order, date, tag and card colors, a tag filter, column dates, card limits, checklist progress, stale cards, per-board settings and more.
 
@@ -111,7 +111,7 @@ Right-click a column header and choose **Board settings** to give one board its 
 views:
   - type: kanban
     name: Board
-    boardToolbox:
+    boardPlus:
       dateProperty: deadline
       fadedColumns:
         - done
@@ -165,7 +165,7 @@ Obsidian 1.14.0 or newer, on desktop and mobile. The plugin hooks into Kanban in
 
 From Community plugins in Obsidian, once the plugin is listed there.
 
-Manually: download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/antoinekh/obsidian-bases-board-toolbox/releases/latest) into `<vault>/.obsidian/plugins/bases-board-toolbox/`, then enable the plugin under Community plugins.
+Manually: download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/antoinekh/obsidian-bases-board-plus/releases/latest) into `<vault>/.obsidian/plugins/bases-board-plus/`, then enable the plugin under Community plugins.
 
 ## Privacy
 
@@ -184,7 +184,7 @@ To release, run `npm version <x.y.z>`, then push the tag. The release workflow a
 
 ## Credits
 
-Bases Board Toolbox starts from [Bases Kanban Toolbox](https://github.com/prof18/bases-kanban-toolbox) 1.0.2 by Marco Gomiero, MIT: compact cards, fitted and collapsible columns, manual card order, the card popup, Move to column and scroll restore come from it.
+Bases Board Plus starts from [Bases Kanban Toolbox](https://github.com/prof18/bases-kanban-toolbox) 1.0.2 by Marco Gomiero, MIT: compact cards, fitted and collapsible columns, manual card order, the card popup, Move to column and scroll restore come from it.
 
 The guarded drag adapter and rollback approach are adapted from [Bases Kanban Companion](https://github.com/jeonnewjin/bases-kanban-companion), copyright 2026 wjsyuwls, MIT.
 

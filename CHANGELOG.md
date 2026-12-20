@@ -9,7 +9,7 @@
 
 ## 0.1.0
 
-- First release of Bases Board Toolbox, based on Bases Kanban Toolbox 1.0.2.
+- First release of Bases Board Plus, based on Bases Kanban Toolbox 1.0.2.
 - Compact cards: long titles wrap, each card is as tall as the properties it shows, and listed properties hide when they are empty.
 - Card padding and Line spacing sliders set the space inside cards, from 0 to 16 px.
 - A setting hides the property labels on cards, and cards get shorter.

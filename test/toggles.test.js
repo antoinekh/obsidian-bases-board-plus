@@ -454,7 +454,7 @@ test('a board uses the settings kept in its .base file, and the column menu edit
   item.click();
   assert.deepEqual([dialogs[0].name, dialogs[0].raw, dialogs[0].globals], ['Board', undefined, f.plugin.settings]);
   dialogs[0].onSave({ dateProperty: 'deadline', fadedColumns: ['Done'] });
-  assert.deepEqual(stored.boardToolbox, { dateProperty: 'deadline', fadedColumns: ['Done'] });
+  assert.deepEqual(stored.boardPlus, { dateProperty: 'deadline', fadedColumns: ['Done'] });
   const board = f.plugin.boardSettings(f.view);
   assert.deepEqual([board.dateProperty, board.fadedColumns, board.soonDays], ['deadline', ['Done'], 4]);
   assert.equal(f.plugin.boardSettings(f.view), board, 'kept until the board or the global settings change');
@@ -463,7 +463,7 @@ test('a board uses the settings kept in its .base file, and the column menu edit
   f.view.updateVirtualDisplay();
   assert.deepEqual([f.column.containerEl.classList.contains('bkt-faded'), f.done.containerEl.classList.contains('bkt-faded')], [false, true]);
   dialogs[0].onSave({});
-  assert.equal('boardToolbox' in stored, false, 'an empty board block is removed');
+  assert.equal('boardPlus' in stored, false, 'an empty board block is removed');
 });
 
 test('the tag filter dims cards through the card decor, and turns off with its setting', async () => {

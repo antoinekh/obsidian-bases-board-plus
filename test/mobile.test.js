@@ -16,7 +16,7 @@ test('plugin entry has no Node or Electron runtime import and mobile manifest is
   assert.doesNotMatch(mainSource, /from ['"](?:node:)?(?:fs|path|electron|child_process|os|process)(?:['"]|\/)/);
   const manifest = JSON.parse(fs.readFileSync(new URL('../manifest.json', here), 'utf8'));
   assert.equal(manifest.isDesktopOnly, false);
-  assert.equal(manifest.id, 'bases-board-toolbox');
+  assert.equal(manifest.id, 'bases-board-plus');
   // test/release.test.js checks that package, manifest and versions.json agree; any later release must still pass here.
   assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
   assert.equal(manifest.minAppVersion, '1.14.0');

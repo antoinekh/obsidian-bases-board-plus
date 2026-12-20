@@ -1,7 +1,7 @@
 import { formatPairs, formatPropertyList, normalizeSettings, parseNameList, parsePairs, parsePropertyList } from './settings.js';
 
 // The view's block in the .base file, so the settings follow the board through renames, copies and sync.
-export const BOARD_KEY = 'boardToolbox';
+export const BOARD_KEY = 'boardPlus';
 const text = value => String(value ?? '').trim();
 export const BOARD_FIELDS = [
   { key: 'dateProperty', name: 'Date colors', desc: 'The date property to color.', format: text, parse: text },

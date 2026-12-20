@@ -17,7 +17,7 @@ import { openCard } from './open.js';
 import { CardClick, normalizeSettings } from './settings.js';
 import { ToolboxSettingTab } from './settings-tab.js';
 
-export default class BasesBoardToolbox extends Plugin {
+export default class BasesBoardPlus extends Plugin {
   async onload() {
     this.settings = normalizeSettings(await this.loadData());
     this.addSettingTab(new ToolboxSettingTab(this.app, this));
@@ -35,7 +35,7 @@ export default class BasesBoardToolbox extends Plugin {
       return true;
     } });
     if (!supported(apiVersion)) {
-      new Notice('Bases Board Toolbox needs Obsidian ' + MIN_VERSION + ' or newer. Its Kanban features are disabled on this version.', 10000);
+      new Notice('Bases Board Plus needs Obsidian ' + MIN_VERSION + ' or newer. Its Kanban features are disabled on this version.', 10000);
       return;
     }
     this.buildModules();
