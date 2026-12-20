@@ -38,6 +38,7 @@ test('chips sit before the Bases view, and a chosen tag dims the cards without i
   bar.querySelectorAll('button')[1].click();
   assert.equal(view.passes, 1, 'the board is drawn again');
   assert.deepEqual(chips(bar), ['#urgent', '#perso*', '#who/ana', 'Clear']);
+  assert.deepEqual([...bar.querySelectorAll('button')].slice(0, 3).map(button => button.getAttribute('aria-pressed')), ['false', 'true', 'false']);
   assert.deepEqual(entries.map(entry => filter.dims(view, entry.file)), [true, false, true]);
   bar.querySelectorAll('button')[0].click();
   assert.deepEqual(entries.map(entry => filter.dims(view, entry.file)), [false, false, true], 'any chosen tag keeps a card bright');

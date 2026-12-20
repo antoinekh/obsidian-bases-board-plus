@@ -58,6 +58,7 @@ export class TagFilter {
     for (const tag of board.tags) {
       const button = chip('#' + tag, () => { if (!board.selected.delete(tag)) board.selected.add(tag); });
       button.classList.toggle('is-active', board.selected.has(tag));
+      button.setAttribute('aria-pressed', String(board.selected.has(tag)));
       const color = tagColor(board.colors || {}, tag);
       if (color) button.style.setProperty('--bkt-tag', color);
     }

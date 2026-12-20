@@ -40,6 +40,10 @@ export function createBoardModal(Modal) {
       this.setTitle('Board settings: ' + this.name);
       const texts = boardTexts(this.raw);
       const inputs = {};
+      const save = () => {
+        this.onSave(boardFromTexts(Object.fromEntries(Object.entries(inputs).map(([key, input]) => [key, input.value]))));
+        this.close();
+      };
       for (const field of BOARD_FIELDS) {
         const row = this.contentEl.createDiv('setting-item');
         const info = row.createDiv('setting-item-info');
@@ -48,14 +52,13 @@ export function createBoardModal(Modal) {
         const global = field.format(this.globals[field.key]);
         const input = row.createDiv('setting-item-control').createEl('input', { type: 'text', attr: { placeholder: global ? 'Global: ' + global : 'Global: empty' } });
         input.value = texts[field.key];
+        input.addEventListener('keydown', event => { if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); save(); } });
         inputs[field.key] = input;
       }
       const buttons = this.contentEl.createDiv('modal-button-container');
-      buttons.createEl('button', { cls: 'mod-cta', text: 'Save' }).addEventListener('click', () => {
-        this.onSave(boardFromTexts(Object.fromEntries(Object.entries(inputs).map(([key, input]) => [key, input.value]))));
-        this.close();
-      });
+      buttons.createEl('button', { cls: 'mod-cta', text: 'Save' }).addEventListener('click', save);
       buttons.createEl('button', { text: 'Cancel' }).addEventListener('click', () => this.close());
+      inputs[BOARD_FIELDS[0].key].focus();
     }
     onClose() { this.contentEl.empty(); }
   };

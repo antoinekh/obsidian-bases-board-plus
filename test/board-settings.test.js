@@ -38,3 +38,15 @@ test('the dialog shows the board values over the global ones and saves the field
   assert.deepEqual(saved, [{ dateProperty: 'deadline' }]);
   assert.equal(modal.closed, true);
 });
+
+test('Enter in a field saves the dialog', () => {
+  addObsidianDom();
+  const BoardModal = createBoardModal(FakeModal), saved = [];
+  const modal = new BoardModal({}, 'Board', null, normalizeSettings(null), raw => saved.push(raw));
+  modal.open();
+  const input = modal.contentEl.querySelectorAll('input')[1];
+  input.value = '7';
+  input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+  assert.deepEqual(saved, [{ soonDays: 7 }]);
+  assert.equal(modal.closed, true);
+});
