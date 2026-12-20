@@ -28,6 +28,10 @@ Turn on **Hide property labels** to show only the values on a card, without the 
 
 Enter a date property under **Date colors**, for example `due`. On every card that shows it, a date of today or earlier is red, and a date in the next 4 days is orange; change the number under **Days ahead**, and the two colors with the **Late date color** and **Near date color** pickers. Turn on **Date backgrounds** to show these dates on a colored pill, and choose its colors with **Late date background** and **Near date background**. The delay follows the date, such as `today`, `tomorrow`, `in 3 days` or `2 days ago`. The property can be a note property, a formula that gives a date, or a file date. Cards in faded columns are finished, so their date is hidden. This needs compact cards; without them, the date shows with no color and no delay.
 
+### Date menu
+
+With a property under **Date colors**, right-click a card, or on mobile press and hold it, and choose **Set due** (the name of your property) to set it to **Today**, **Tomorrow**, **Next Monday** or **In 1 week**, without opening the note. **Clear** removes the date when the note has one. The date is written as `YYYY-MM-DD` in the note's properties. Formulas and file dates cannot be set, so they get no menu. Turn off **Date menu** to remove the item.
+
 ### Tag colors
 
 **Tag colors** has one row per tag, with a color picker. Click **+** to add a tag, such as `urgent` or `who/`, and the delete button of a row to remove it. A tag on a card gets its color as text, with a light background. A tag that ends with `/` colors every tag under it, such as `#who/ana`. An exact tag wins over a prefix, and a longer prefix over a shorter one. Case is ignored.
@@ -102,6 +106,7 @@ Open a card in the board's tab and go Back, and you return to the same horizonta
 | Cards | Line spacing | 8 px |
 | Cards | Date colors | Empty |
 | Cards | Days ahead | 4 |
+| Cards | Date menu | On |
 | Cards | Late date color | Red, #e93147 |
 | Cards | Near date color | Orange, #ec7500 |
 | Cards | Date backgrounds | Off |

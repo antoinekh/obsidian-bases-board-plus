@@ -9,6 +9,7 @@ import { applyBoardStyle, boardStyle } from './board-style.js';
 import { checklistCount } from './checklist.js';
 import { addLimitItem, columnFromMenu, createLimitModal, limitFor, setLimit } from './limits.js';
 import { cardContext, addMoveItems } from './move.js';
+import { addDateItems } from './date-actions.js';
 import { cardTarget, peekTarget, createCardModal } from './peek.js';
 import { openCard } from './open.js';
 import { CardClick, normalizeSettings } from './settings.js';
@@ -49,9 +50,11 @@ export default class BasesBoardToolbox extends Plugin {
     this.registerEvent(this.app.workspace.on('file-open', file => { if (file) this.cardModal?.close(); }));
     this.registerEvent(this.app.workspace.on('file-menu', (menu, file) => {
       const context = this.cardMenu;
-      if (this.active && this.settings.features.moveToColumn && context?.entry.file === file) addMoveItems(menu, context, (error, view, moved) => {
+      if (!this.active || context?.entry.file !== file) return;
+      if (this.settings.features.moveToColumn) addMoveItems(menu, context, (error, view, moved) => {
         if (typeof view.showError === 'function') view.showError(error, moved); else new Notice('Card not moved: ' + error.message, 8000);
       });
+      if (this.settings.dateMenu) this.addDateMenu(menu, file, this.settings.dateProperty);
     }));
     const registration = this.app.internalPlugins.plugins.bases?.instance?.registrations?.kanban;
     if (registration?.factory) {
@@ -163,6 +166,13 @@ export default class BasesBoardToolbox extends Plugin {
     this.cardModal?.close();
     this.cardModal = new this.CardModal(this.app, context.entry.file, modal => { if (this.cardModal === modal) this.cardModal = null; });
     this.cardModal.open();
+  }
+  addDateMenu(menu, file, property) {
+    const current = this.app.metadataCache.getFileCache(file)?.frontmatter?.[property];
+    addDateItems(menu, file, property, current, (name, value) => {
+      this.app.fileManager.processFrontMatter(file, front => { if (value) front[name] = value; else delete front[name]; })
+        .catch(error => new Notice('Date not changed: ' + error.message, 8000));
+    });
   }
   columnMenu(event) {
     const column = this.active && this.settings.columnLimits ? columnFromMenu(this.liveViews(), event.target) : null;

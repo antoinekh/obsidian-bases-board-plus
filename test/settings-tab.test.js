@@ -13,7 +13,7 @@ function setup(data = null) {
 const items = tab => tab.getSettingDefinitions().flatMap(group => group.items);
 const control = (tab, key) => items(tab).find(item => item.control.key === key).control;
 
-test('definitions have four groups, two color lists and twenty-five settings in order', () => {
+test('definitions have four groups, two color lists and twenty-six settings in order', () => {
   const { tab } = setup();
   const groups = tab.getSettingDefinitions();
   assert.deepEqual(groups.map(group => [group.type, group.heading]), [['group', 'Cards'], ['list', 'Tag colors'], ['list', 'Card colors'], ['group', 'Columns'], ['group', 'Card order'], ['group', 'Navigation']]);
@@ -26,6 +26,7 @@ test('definitions have four groups, two color lists and twenty-five settings in 
       ['Line spacing', 'Space between the lines of a card. Obsidian uses 8 px.', 'slider', 'cardGap', undefined],
       ['Date colors', 'A date property to color on cards: one color for today and past dates, one for the next few days, with the delay such as in 3 days.', 'text', 'dateProperty', 'due'],
       ['Days ahead', 'How many days ahead a date gets the near date color.', 'number', 'soonDays', '4'],
+      ['Date menu', 'Add Set date to the card menu: today, tomorrow, next Monday, in 1 week or clear. Not for formulas and file dates.', 'toggle', 'dateMenu', undefined],
       ['Late date color', 'The color of today and past dates.', 'color', 'lateColor', undefined],
       ['Near date color', 'The color of the dates in the days ahead.', 'color', 'soonColor', undefined],
       ['Date backgrounds', 'Show late and near dates on a colored background.', 'toggle', 'dateBackgrounds', undefined],
@@ -98,7 +99,7 @@ test('dependent rows are disabled while their feature is off', () => {
   plugin.settings.features.compactCards = false;
   assert.equal(control(tab, 'hideWhenEmpty').disabled(), true);
   plugin.settings.features.compactCards = true;
-  for (const key of ['soonDays', 'lateColor', 'soonColor', 'dateBackgrounds', 'lateBackground']) assert.equal(control(tab, key).disabled(), true, key);
+  for (const key of ['soonDays', 'dateMenu', 'lateColor', 'soonColor', 'dateBackgrounds', 'lateBackground']) assert.equal(control(tab, key).disabled(), true, key);
   plugin.settings.dateProperty = 'due';
   assert.equal(control(tab, 'soonDays').disabled(), false);
   assert.equal(control(tab, 'dateBackgrounds').disabled(), false);

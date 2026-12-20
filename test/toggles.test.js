@@ -197,13 +197,16 @@ test('disconnected views drop out of the registry', async () => {
 
 // Events reach the plugin through the document listeners, so install the view first:
 // the fixture's iterateAllLeaves yields nothing, and liveViews() would be empty.
-async function wired() {
-  const f = await fixture();
+async function wired(data = null) {
+  const f = await fixture(data);
   f.plugin.install(f.view);
   f.plugin.registerDocuments();
   const click = () => ({ button: 0, target: f.cardEl, defaultPrevented: false, preventDefault() { this.prevented = true; } });
   const menu = () => {
-    const m = { items: [], addItem(cb) { const item = { setTitle() { return item; }, setIcon() { return item; }, setSection() { return item; }, onClick() { return item; } }; m.items.push(item); cb(item); } };
+    const m = { items: [], addItem(cb) {
+      const item = { setTitle(title) { item.title = title; return item; }, setIcon() { return item; }, setSection() { return item; }, onClick(fn) { item.click = fn; return item; } };
+      m.items.push(item); cb(item);
+    } };
     return m;
   };
   // file-menu must run synchronously after contextmenu, before its window.setTimeout(…, 0) clears cardMenu.
@@ -417,4 +420,23 @@ test('a failed sort keeps the written ranks and says so', async () => {
   await settle();
   assert.deepEqual(positions(f), [2, 3, 1]);
   assert.match(f.notices.at(-1), /could not be sorted/);
+});
+
+test('the card menu sets and clears the date property of the note', async () => {
+  const f = await wired({ dateProperty: 'due' });
+  const file = f.group.entries[0].file;
+  f.app.metadataCache.getFileCache = () => ({ frontmatter: file.fm });
+  const titles = () => f.openMenu().items.map(item => item.title);
+  assert.ok(titles()[1].startsWith('Set due: Today'), 'after Move to column, without submenus one item per choice');
+  assert.equal(titles().some(title => title === 'Set due: Clear'), false, 'nothing to clear');
+  await f.openMenu().items.find(item => item.title === 'Set due: Tomorrow').click();
+  await new Promise(resolve => window.setTimeout(resolve, 0));
+  assert.match(file.fm.due, /^\d{4}-\d{2}-\d{2}$/);
+  await f.openMenu().items.find(item => item.title === 'Set due: Clear').click();
+  await new Promise(resolve => window.setTimeout(resolve, 0));
+  assert.equal('due' in file.fm, false);
+  await f.plugin.updateSettings(s => { s.dateMenu = false; });
+  assert.equal(titles().length, 1);
+  await f.plugin.updateSettings(s => { s.dateMenu = true; s.dateProperty = 'formula.deadline'; });
+  assert.equal(titles().length, 1, 'a formula cannot be set');
 });

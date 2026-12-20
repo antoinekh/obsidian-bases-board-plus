@@ -35,6 +35,8 @@ export class ToolboxSettingTab extends PluginSettingTab {
           control: { type: 'text', key: 'dateProperty', placeholder: 'due' } },
         { name: 'Days ahead', desc: 'How many days ahead a date gets the near date color.',
           control: { type: 'number', key: 'soonDays', min: 0, step: 1, placeholder: '4', disabled: () => !this.plugin.settings.dateProperty } },
+        { name: 'Date menu', desc: 'Add Set date to the card menu: today, tomorrow, next Monday, in 1 week or clear. Not for formulas and file dates.',
+          control: { type: 'toggle', key: 'dateMenu', disabled: () => !this.plugin.settings.dateProperty } },
         { name: 'Late date color', desc: 'The color of today and past dates.', control: { type: 'color', key: 'lateColor', disabled: () => !this.plugin.settings.dateProperty } },
         { name: 'Near date color', desc: 'The color of the dates in the days ahead.', control: { type: 'color', key: 'soonColor', disabled: () => !this.plugin.settings.dateProperty } },
         { name: 'Date backgrounds', desc: 'Show late and near dates on a colored background.', control: { type: 'toggle', key: 'dateBackgrounds', disabled: () => !this.plugin.settings.dateProperty } },

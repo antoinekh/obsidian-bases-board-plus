@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Date menu: set the date property of a card to today, tomorrow, next Monday or in 1 week, or clear it, from the card menu.
+
 ## 0.1.0
 
 - First release of Bases Board Toolbox, based on Bases Kanban Toolbox 1.0.2.

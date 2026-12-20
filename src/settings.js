@@ -54,6 +54,7 @@ export function normalizeSettings(raw) {
     fadedColumns: Array.isArray(data.fadedColumns) ? nameList(data.fadedColumns) : [],
     columnLimits: data.columnLimits === true,
     dateProperty: propertyName(data.dateProperty),
+    dateMenu: typeof data.dateMenu === 'boolean' ? data.dateMenu : true,
     soonDays: Number.isInteger(data.soonDays) && data.soonDays >= 0 ? data.soonDays : 4,
     lateColor: hexColor(data.lateColor, DEFAULT_LATE_COLOR),
     soonColor: hexColor(data.soonColor, DEFAULT_SOON_COLOR),
