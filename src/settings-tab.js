@@ -48,6 +48,9 @@ export class ToolboxSettingTab extends PluginSettingTab {
         { name: 'Card color property', desc: 'A property whose value colors the whole card, such as priority. Set its colors under Card colors.',
           control: { type: 'text', key: 'colorProperty', placeholder: 'priority' } },
         { name: 'Checklist progress', desc: 'Show how many tasks of the note are done, such as 3/5, at the end of the card title.', control: { type: 'toggle', key: 'checklistProgress' } },
+        { name: 'Stale cards', desc: 'Mark a card whose note has not changed for some days, such as 12 d idle. Not in faded columns.', control: { type: 'toggle', key: 'staleCards' } },
+        { name: 'Idle days', desc: 'How many days without a change make a card stale.',
+          control: { type: 'number', key: 'staleDays', min: 1, step: 1, placeholder: '14', disabled: () => !this.plugin.settings.staleCards } },
         { name: 'Card click', desc: 'Where a click or tap on a card opens its note.', control: { type: 'dropdown', key: 'cardClick', options: {
           [CardClick.POPUP]: 'Popup over the board', [CardClick.RIGHT]: 'Pane on the right', [CardClick.TAB]: 'New tab', [CardClick.NATIVE]: 'Obsidian default' } } },
         { name: 'Move to column', desc: 'Add a Move to column item to the card menu.', control: { type: 'toggle', key: 'features.moveToColumn' } },

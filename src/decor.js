@@ -6,6 +6,7 @@ import { colorTags } from './tags.js';
 import { colorCard, valueColor } from './card-color.js';
 import { checklistCount, markProgress } from './checklist.js';
 import { DIMMED } from './tag-filter.js';
+import { idleDays, markStale } from './stale.js';
 
 const FADED = 'bkt-faded';
 const FINISH_DATE = 'bkt-finish-date';
@@ -15,7 +16,7 @@ export function decorOptions(settings) {
   return { fadedColumns: settings.fadedColumns, columnDates: settings.columnDates, limits: settings.columnLimits ? settings.limits : {},
     dateProperty: settings.dateProperty, soonDays: settings.soonDays, tagColors: settings.tagColors,
     colorProperty: settings.colorProperty, cardColors: settings.colorProperty ? settings.cardColors : {},
-    checklistProgress: settings.checklistProgress };
+    checklistProgress: settings.checklistProgress, staleDays: settings.staleCards ? settings.staleDays : null };
 }
 // Settings keep note properties without their note. prefix, as the Bases property list shows them.
 const propertyId = name => (/^(file|formula|note)\./.test(name) ? name : 'note.' + name);
@@ -89,7 +90,7 @@ export class BoardDecor {
   }
   decorateCard(card) {
     if (!card.entry || !card.props) return;
-    const { dateProperty, soonDays, fadedColumns, columnDates, tagColors, colorProperty, cardColors, checklistProgress, dimmed } = this.options(card.view);
+    const { dateProperty, soonDays, fadedColumns, columnDates, tagColors, colorProperty, cardColors, checklistProgress, staleDays, dimmed } = this.options(card.view);
     card.el?.classList.toggle(DIMMED, Boolean(dimmed?.(card)));
     // The property does not have to be shown on the card.
     if (card.el) colorCard(card.el, colorProperty ? valueColor(valueOf(card.entry, propertyId(colorProperty)), cardColors) : null);
@@ -98,6 +99,9 @@ export class BoardDecor {
     const finished = column !== null && fadedColumns.includes(column);
     // The date this column writes on a card that enters it is when the card was finished.
     const finishDate = finished ? columnDates[column] : null;
+    const mtime = card.entry.file?.stat?.mtime;
+    const idle = staleDays && !finished && Number.isFinite(mtime) ? idleDays(mtime, this.now()) : null;
+    if (card.el) markStale(card.el, idle !== null && idle >= staleDays ? idle : null);
     for (const prop of card.props) {
       prop.el.classList.toggle(FINISH_DATE, Boolean(finishDate) && (prop.prop === finishDate || prop.prop === 'note.' + finishDate));
       const dated = dateProperty && !finished && (prop.prop === dateProperty || prop.prop === 'note.' + dateProperty);
@@ -125,7 +129,7 @@ export class BoardDecor {
     for (const view of this.views) {
       for (const column of view.columns || []) { column.containerEl?.classList.remove(FADED); clearLimit(column); }
       for (const card of [...(view.columns || []).flatMap(column => column.items || []), ...(view.unusedItems || [])]) {
-        if (card.el) { colorCard(card.el, null); card.el.classList.remove(DIMMED); }
+        if (card.el) { colorCard(card.el, null); card.el.classList.remove(DIMMED); markStale(card.el, null); }
         if (card.props?.[0]?.lineEl) markProgress(card.props[0].lineEl, null);
         card.props?.forEach(prop => { prop.el.classList.remove(FINISH_DATE); markDate(prop, null); if (prop.lineEl) colorTags(prop.lineEl, {}); });
       }

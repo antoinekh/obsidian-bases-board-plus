@@ -20,7 +20,7 @@ export async function fixture(data = null) {
     return file;
   });
   const group = { key: 'Todo', entries: files.map(file => ({ file })) };
-  const cardEl = { classList: classList(), style: style(), contains: () => false, ownerDocument: { defaultView: { getSelection: () => ({ rangeCount: 0 }) } },
+  const cardEl = { classList: classList(), style: style(), contains: () => false, querySelector: () => null, ownerDocument: { defaultView: { getSelection: () => ({ rangeCount: 0 }) } },
     closest: selector => (selector === '.bases-kanban-card' ? cardEl : null) };
   const view = Object.assign(new FakeKanbanView(), { type: 'kanban', app: null, isReadOnly: false, columns: [], measurements: { cardHeight: 80, cardGap: 16 },
     config: { groupBy: { property: 'Status' }, getSort: () => [{ property: 'Position', direction: 'ASC' }], getLimit: () => 0 },

@@ -186,6 +186,19 @@ a.tag.bkt-tag-color {
   opacity: 0.3;
 }
 
+/* Stale cards: the idle time sits over the end of the last line, on the card background. */
+.bkt-stale {
+  position: absolute;
+  inset-block-end: var(--size-4-1);
+  inset-inline-end: var(--size-4-2);
+  padding-inline: var(--size-2-2);
+  border-radius: var(--radius-s);
+  background-color: var(--bases-kanban-card-background);
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+  pointer-events: none;
+}
+
 /* Card colors: a light tint of the whole card. */
 .bases-kanban-card.bkt-card-color {
   --bases-kanban-card-background: color-mix(in oklch, var(--bkt-card) 10%, var(--background-primary));

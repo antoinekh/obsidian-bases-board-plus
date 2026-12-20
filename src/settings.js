@@ -66,6 +66,8 @@ export function normalizeSettings(raw) {
     colorProperty: propertyName(data.colorProperty),
     cardColors: stringMap(data.cardColors, color => hexColor(color)),
     checklistProgress: data.checklistProgress === true,
+    staleCards: data.staleCards === true,
+    staleDays: Number.isInteger(data.staleDays) && data.staleDays >= 1 ? data.staleDays : 14,
     limits,
     collapsed,
   };

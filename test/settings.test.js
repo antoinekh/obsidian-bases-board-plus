@@ -4,7 +4,7 @@ import { FEATURE_KEYS, DEFAULT_SETTINGS, normalizeSettings, parsePropertyList, f
 
 const defaults = () => ({
   features: { compactCards: true, fitColumns: true, manualOrder: true, moveToColumn: true, collapsibleColumns: true, scrollRestore: true },
-  cardClick: 'popup', orderProperty: 'Position', autoSort: true, hideLabels: false, cardPadding: 8, cardGap: 8, hideWhenEmpty: [], columnDates: {}, fadedColumns: [], columnLimits: false, limits: {}, dateProperty: '', dateMenu: true, soonDays: 4, lateColor: '#e93147', soonColor: '#ec7500', dateBackgrounds: false, lateBackground: '#fde2e4', soonBackground: '#fdebd3', tagFilter: true, tagColors: {}, colorProperty: '', cardColors: {}, checklistProgress: false, collapsed: {},
+  cardClick: 'popup', orderProperty: 'Position', autoSort: true, hideLabels: false, cardPadding: 8, cardGap: 8, hideWhenEmpty: [], columnDates: {}, fadedColumns: [], columnLimits: false, limits: {}, dateProperty: '', dateMenu: true, soonDays: 4, lateColor: '#e93147', soonColor: '#ec7500', dateBackgrounds: false, lateBackground: '#fde2e4', soonBackground: '#fdebd3', tagFilter: true, tagColors: {}, colorProperty: '', cardColors: {}, checklistProgress: false, staleCards: false, staleDays: 14, collapsed: {},
 });
 
 test('missing or empty data gets the documented defaults', () => {
@@ -132,4 +132,8 @@ test('date backgrounds are off by default and keep #rrggbb colors', () => {
   const s = normalizeSettings({ dateBackgrounds: true, lateBackground: '#FFEEEE', soonBackground: 'yellow' });
   assert.deepEqual([s.dateBackgrounds, s.lateBackground, s.soonBackground], [true, '#ffeeee', '#fdebd3']);
   assert.equal(normalizeSettings({ dateBackgrounds: 'yes' }).dateBackgrounds, false);
+});
+
+test('stale cards are off by default, after 14 idle days', () => {
+  assert.deepEqual([normalizeSettings({ staleCards: true, staleDays: 3 }).staleDays, normalizeSettings({ staleDays: 0 }).staleDays, normalizeSettings({ staleDays: 2.5 }).staleDays], [3, 14, 14]);
 });

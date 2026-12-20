@@ -13,7 +13,7 @@ function setup(data = null) {
 const items = tab => tab.getSettingDefinitions().flatMap(group => group.items);
 const control = (tab, key) => items(tab).find(item => item.control.key === key).control;
 
-test('definitions have four groups, two color lists and twenty-seven settings in order', () => {
+test('definitions have four groups, two color lists and twenty-nine settings in order', () => {
   const { tab } = setup();
   const groups = tab.getSettingDefinitions();
   assert.deepEqual(groups.map(group => [group.type, group.heading]), [['group', 'Cards'], ['list', 'Tag colors'], ['list', 'Card colors'], ['group', 'Columns'], ['group', 'Card order'], ['group', 'Navigation']]);
@@ -35,6 +35,8 @@ test('definitions have four groups, two color lists and twenty-seven settings in
       ['Tag filter', 'Show the tags of the cards above the board. Click tags to dim the cards that have none of them.', 'toggle', 'tagFilter', undefined],
       ['Card color property', 'A property whose value colors the whole card, such as priority. Set its colors under Card colors.', 'text', 'colorProperty', 'priority'],
       ['Checklist progress', 'Show how many tasks of the note are done, such as 3/5, at the end of the card title.', 'toggle', 'checklistProgress', undefined],
+      ['Stale cards', 'Mark a card whose note has not changed for some days, such as 12 d idle. Not in faded columns.', 'toggle', 'staleCards', undefined],
+      ['Idle days', 'How many days without a change make a card stale.', 'number', 'staleDays', '14'],
       ['Card click', 'Where a click or tap on a card opens its note.', 'dropdown', 'cardClick', undefined],
       ['Move to column', 'Add a Move to column item to the card menu.', 'toggle', 'features.moveToColumn', undefined],
     ],

@@ -195,3 +195,24 @@ test('in a faded column, the date the column writes is marked as the finish date
   card.render(entry, [], todo);
   assert.deepEqual(finish(), [false, false, false, false]);
 });
+
+test('a card idle for the idle days shows its age, except in faded columns', () => {
+  let options = { dateProperty: '', staleDays: 14, fadedColumns: ['done'] };
+  const { view, card, entry, done, todo } = cardBoard(() => dueOptions(options)());
+  const mark = () => card.el.querySelector('.bkt-stale')?.textContent ?? null;
+  entry.file = { stat: { mtime: new Date(2026, 11, 7, 18).getTime() } };
+  view.updateVirtualDisplay();
+  assert.equal(mark(), null, '13 days');
+  entry.file.stat.mtime = new Date(2026, 11, 6, 8).getTime();
+  card.render(entry, [], todo);
+  assert.equal(mark(), '14 d idle');
+  card.render(entry, [], done);
+  assert.equal(mark(), null, 'a finished card is not stale');
+  card.render(entry, [], todo);
+  options = { ...options, staleDays: null };
+  card.render(entry, [], todo);
+  assert.equal(mark(), null, 'turned off');
+  options = { ...options, staleDays: 1 };
+  card.render(entry, [], todo);
+  assert.equal(card.el.querySelectorAll('.bkt-stale').length, 1);
+});

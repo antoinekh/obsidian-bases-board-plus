@@ -48,6 +48,10 @@ Enter a property under **Card color property**, for example `priority`. **Card c
 
 Turn on **Checklist progress** to show how many tasks of a card's note are done, such as `2/5`, at the end of the title. The count turns green when every task is done. A note without tasks shows no count. The count comes from Obsidian's metadata cache, so no file is read. A title with a count keeps a little space at its end for it, so the count never covers the title; other titles keep their full width. Off by default.
 
+### Stale cards
+
+Turn on **Stale cards** to mark a card whose note has not changed for 14 days or more, such as `16 d idle` at the bottom right of the card; change the number under **Idle days**. The age comes from the note's modification time, so any change to the note counts, including a move to another column or a new card order. Cards in faded columns are finished and get no mark. Off by default.
+
 ### Card click
 
 **Card click** chooses where a click or tap on a card opens its note:
@@ -137,6 +141,8 @@ The other settings, such as colors and card spacing, are the same on every board
 | Tag colors | One row per tag | None |
 | Card colors | One row per value | None |
 | Cards | Checklist progress | Off |
+| Cards | Stale cards | Off |
+| Cards | Idle days | 14 |
 | Cards | Card click | Popup over the board |
 | Cards | Move to column | On |
 | Columns | Fit columns to cards | On |
