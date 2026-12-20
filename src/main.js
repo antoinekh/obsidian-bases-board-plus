@@ -203,7 +203,11 @@ export default class BasesBoardPlus extends Plugin {
     const { view } = column;
     if (typeof view.config?.set === 'function') addBoardItem(menu, () => {
       new this.BoardModal(this.app, view.config.name || columnLabel(column), view.config.get(BOARD_KEY), this.settings,
-        raw => view.config.set(BOARD_KEY, Object.keys(raw).length ? raw : null)).open();
+        raw => {
+          view.config.set(BOARD_KEY, Object.keys(raw).length ? raw : null);
+          // Obsidian reloads the view when it reads the saved file back, which can come much later.
+          view.updateVirtualDisplay();
+        }).open();
     });
   }
   // Fitted columns are short drop targets, so they fill the board while a card is dragged.

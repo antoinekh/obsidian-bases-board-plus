@@ -469,7 +469,9 @@ test('a board uses the settings kept in its .base file, and the column menu edit
   f.plugin.BoardModal = class { constructor(app, name, raw, globals, onSave) { dialogs.push({ name, raw, globals, onSave }); } open() {} };
   item.click();
   assert.deepEqual([dialogs[0].name, dialogs[0].raw, dialogs[0].globals], ['Board', undefined, f.plugin.settings]);
+  const passes = f.view.passes || 0;
   dialogs[0].onSave({ dateProperty: 'deadline', fadedColumns: ['Done'] });
+  assert.ok(f.view.passes > passes, 'the board is drawn again at once');
   assert.deepEqual(stored.boardPlus, { dateProperty: 'deadline', fadedColumns: ['Done'] });
   const board = f.plugin.boardSettings(f.view);
   assert.deepEqual([board.dateProperty, board.fadedColumns, board.soonDays], ['deadline', ['Done'], 4]);
