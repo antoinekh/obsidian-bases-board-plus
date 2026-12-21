@@ -11,11 +11,11 @@ export function tagColor(tagColors, tag) {
   }
   return color;
 }
-// Obsidian styles a.tag from --tag-* variables, which styles.css derives from --bkt-tag.
+// Obsidian styles tags from --tag-* variables, which styles.css derives from --bkt-tag.
+export function setTagColor(element, color) {
+  element.classList.toggle(CLASS, color !== null);
+  if (color === null) element.style.removeProperty('--bkt-tag'); else element.style.setProperty('--bkt-tag', color);
+}
 export function colorTags(element, tagColors) {
-  for (const tag of element.querySelectorAll('a.tag')) {
-    const color = tagColor(tagColors, tag.textContent ?? '');
-    tag.classList.toggle(CLASS, color !== null);
-    if (color === null) tag.style.removeProperty('--bkt-tag'); else tag.style.setProperty('--bkt-tag', color);
-  }
+  for (const tag of element.querySelectorAll('a.tag')) setTagColor(tag, tagColor(tagColors, tag.textContent ?? ''));
 }

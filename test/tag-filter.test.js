@@ -34,6 +34,7 @@ test('chips sit before the Bases view, and a chosen tag dims the cards without i
   assert.equal(bar.className, 'bkt-tag-filter');
   assert.deepEqual(chips(bar), ['#urgent', '#perso', '#who/ana']);
   assert.equal(bar.querySelector('button').style.getPropertyValue('--bkt-tag'), '#ff0000', 'a tag color colors its chip');
+  assert.deepEqual([...bar.querySelectorAll('button')].map(button => button.classList.contains('bkt-tag-color')), [true, false, false], 'a chip shares the color rule of the card tags');
   assert.equal(filter.dims(view, entries[2].file), false, 'nothing chosen');
   bar.querySelectorAll('button')[1].click();
   assert.equal(view.passes, 1, 'the board is drawn again');

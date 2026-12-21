@@ -1,5 +1,5 @@
 import { getAllTags } from 'obsidian';
-import { tagColor } from './tags.js';
+import { setTagColor, tagColor } from './tags.js';
 
 const BAR = 'bkt-tag-filter';
 export const DIMMED = 'bkt-dimmed';
@@ -59,8 +59,7 @@ export class TagFilter {
       const button = chip('#' + tag, () => { if (!board.selected.delete(tag)) board.selected.add(tag); });
       button.classList.toggle('is-active', board.selected.has(tag));
       button.setAttribute('aria-pressed', String(board.selected.has(tag)));
-      const color = tagColor(board.colors || {}, tag);
-      if (color) button.style.setProperty('--bkt-tag', color);
+      setTagColor(button, tagColor(board.colors || {}, tag));
     }
     if (board.selected.size) chip('Clear', () => board.selected.clear()).classList.add('mod-clear');
   }
