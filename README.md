@@ -92,6 +92,8 @@ List columns under **Faded columns**, for example `done`. Their cards are faded,
 
 Turn on **Card limits**, then right-click a column header and choose **Set card limit** to limit the work in progress, for example 6 cards in `ongoing`. The header shows the count against the limit, such as `7/6`, in a warning color when the column has more cards than its limit. A limit never blocks a move. Leave the prompt empty to remove the limit. Limits are saved per Base file, view and column in the plugin's data, not in the `.base` file, and follow Base renames.
 
+![The column menu with Set card limit, and the card limit prompt for the waiting column](img/card-limit.png)
+
 ### Fitted columns
 
 Each column ends just below its last card instead of filling the whole board height, and scrolls once it reaches the bottom. While you drag a card, every column fills the board again, so a short or empty column is still an easy drop target.
