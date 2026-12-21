@@ -122,6 +122,20 @@ test('card limits add a column menu item only while they are on, and save the ty
   assert.deepEqual(f.plugin.settings.limits, { 'a.base\u0000Board': { Todo: 2 } });
 });
 
+test('open boards are drawn again when the day changes', async () => {
+  const f = await fixture();
+  f.plugin.install(f.view);
+  assert.equal(f.plugin.intervals.length, 1);
+  const now = new Date(), tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  f.plugin.refreshDay(now);
+  const passes = f.view.passes || 0;
+  f.plugin.refreshDay(tomorrow);
+  assert.ok(f.view.passes > passes);
+  const after = f.view.passes;
+  f.plugin.refreshDay(tomorrow);
+  assert.equal(f.view.passes, after, 'once a day');
+});
+
 test('a renamed Base file keeps its card limits', async () => {
   const f = await fixture({ limits: { 'a.base\u0000Board': { Todo: 2 } } });
   for (const handler of f.app.vault.handlers.rename) handler({ path: 'b.base' }, 'a.base');

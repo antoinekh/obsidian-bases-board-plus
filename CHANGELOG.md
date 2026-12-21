@@ -9,6 +9,7 @@
 - Checklist progress counts only `[x]` as done, and leaves out cancelled `[-]` tasks.
 - Column dates, date colors and Hide when empty find a property whatever the case of its name.
 - The idle time of a stale card no longer covers the end of its last line.
+- Date colors and idle times are updated when the day changes.
 
 ## 0.1.0
 

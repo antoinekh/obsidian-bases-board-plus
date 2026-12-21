@@ -10,6 +10,7 @@ export class Plugin {
     doc.addEventListener(type, callback, options);
     this.domEvents.push({ doc, type, callback, options });
   }
+  registerInterval(id) { this.intervals = [...(this.intervals || []), id]; }
   addSettingTab(tab) { this.settingTabs = [...(this.settingTabs || []), tab]; }
 }
 // Every element method CardModal.onOpen calls returns another such element.

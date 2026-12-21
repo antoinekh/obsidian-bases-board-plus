@@ -11,7 +11,7 @@ import { applyBoardStyle, boardStyle } from './board-style.js';
 import { checklistCount } from './checklist.js';
 import { addLimitItem, columnFromMenu, createLimitModal, limitFor, setLimit } from './limits.js';
 import { cardContext, addMoveItems, columnLabel } from './move.js';
-import { addDateItems, createDateModal } from './date-actions.js';
+import { addDateItems, createDateModal, isoDate } from './date-actions.js';
 import { propertyKey } from './properties.js';
 import { staleFor } from './stale.js';
 import { cardTarget, peekTarget, createCardModal } from './peek.js';
@@ -52,6 +52,9 @@ export default class BasesBoardPlus extends Plugin {
       const limits = { ...this.settings.limits };
       if (renameKeys(limits, oldPath, file.path)) void this.updateSettings(s => { s.limits = limits; });
     }));
+    this.day = isoDate(new Date());
+    // A computer that sleeps over midnight skips a single long timer, so the day is checked each minute.
+    this.registerInterval(window.setInterval(() => this.refreshDay(), 60000));
     // Links in the popup open behind it. Editing the note never fires this event,
     // and a web link opened in Web Viewer reports no file.
     this.registerEvent(this.app.workspace.on('file-open', file => { if (file) this.cardModal?.close(); }));
@@ -132,6 +135,13 @@ export default class BasesBoardPlus extends Plugin {
     this.teardownModules();
     this.buildModules();
     for (const view of this.liveViews()) { this.install(view); view.updateVirtualDisplay(); }
+  }
+  // Date colors and idle times depend on today, and nothing else draws an open board again at midnight.
+  refreshDay(now = new Date()) {
+    const day = isoDate(now);
+    if (!this.active || day === this.day) return;
+    this.day = day;
+    for (const view of this.liveViews()) view.updateVirtualDisplay();
   }
   liveViews() {
     for (const view of this.views) if (!view.containerEl?.isConnected) this.views.delete(view);
