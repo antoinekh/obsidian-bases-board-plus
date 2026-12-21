@@ -32,7 +32,7 @@ Turn on **Hide property labels** to show only the values on a card, without the 
 
 ### Date colors
 
-Enter a date property under **Date colors**, for example `due`. On every card that shows it, a date of today or earlier is red, and a date in the next 4 days is orange; change the number under **Days ahead**, and the two colors with the **Late date color** and **Near date color** pickers. Turn on **Date backgrounds** to show these dates on a colored pill, and choose its colors with **Late date background** and **Near date background**. The delay follows the date, such as `today`, `tomorrow`, `in 3 days` or `2 days ago`. The property can be a note property, a formula that gives a date, or a file date. Cards in faded columns are finished, so their date is hidden. This needs compact cards; without them, the date shows with no color and no delay.
+Enter a date property under **Date colors**, for example `due`. On every card that shows it, a date of today or earlier is red, and a date in the next 4 days is orange; change the number under **Days ahead**, and the two colors with the **Late date color** and **Near date color** pickers. Turn on **Date backgrounds** to show these dates on a colored pill, and choose its colors with **Late date background** and **Near date background**; the default is a light tint of the date color, in light and dark themes. The delay follows the date, such as `today`, `tomorrow`, `in 3 days` or `2 days ago`. The property can be a note property, a formula that gives a date, or a file date. Cards in faded columns are finished, so their date is hidden. This needs compact cards; without them, the date shows with no color and no delay.
 
 ### Date menu
 
@@ -150,8 +150,8 @@ The other settings, such as colors and card spacing, are the same on every board
 | Cards | Late date color | Red, #e93147 |
 | Cards | Near date color | Orange, #ec7500 |
 | Cards | Date backgrounds | Off |
-| Cards | Late date background | Light red, #fde2e4 |
-| Cards | Near date background | Light orange, #fdebd3 |
+| Cards | Late date background | Tint of the late date color |
+| Cards | Near date background | Tint of the near date color |
 | Cards | Tag filter | On |
 | Cards | Card color property | Empty |
 | Cards | Checklist progress | Off |

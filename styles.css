@@ -119,11 +119,11 @@
 }
 
 .bases-kanban-container.bkt-date-backgrounds .bkt-date-late .bases-kanban-card-line {
-  background-color: var(--bkt-date-late-background);
+  background-color: var(--bkt-date-late-background, color-mix(in oklch, var(--bkt-date-late) 15%, transparent));
 }
 
 .bases-kanban-container.bkt-date-backgrounds .bkt-date-soon .bases-kanban-card-line {
-  background-color: var(--bkt-date-soon-background);
+  background-color: var(--bkt-date-soon-background, color-mix(in oklch, var(--bkt-date-soon) 15%, transparent));
 }
 
 .bkt-date-delay {
