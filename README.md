@@ -4,6 +4,9 @@ Improve native Bases Kanban boards: compact cards, manual card order, date, tag 
 
 It extends Obsidian's built-in Bases Kanban layout and does not add a separate view.
 
+> [!IMPORTANT]
+> This plugin is built with AI, and it works: it has all the features I need on my own boards. It is a fork of Bases Kanban Toolbox, and I do not plan to list it in Obsidian's Community plugins. Install it with BRAT or by hand (see Installation).
+
 ![A Bases Kanban board with tag filter chips, date colors, tag and card colors, checklist progress, a card limit, stale cards, a collapsed backlog column and a faded done column](img/board.png)
 
 > [!NOTE]
@@ -177,8 +180,6 @@ These are the global settings; a board can change some of them under **Board set
 Obsidian 1.14.0 or newer, on desktop and mobile. The plugin hooks into Kanban internals and checks them first. If a future Obsidian release changes those internals, the affected feature falls back to native behaviour.
 
 ## Installation
-
-From Community plugins in Obsidian, once the plugin is listed there.
 
 With [BRAT](https://github.com/TfTHacker/obsidian42-brat): add `antoinekh/obsidian-bases-board-plus` as a beta plugin.
 
