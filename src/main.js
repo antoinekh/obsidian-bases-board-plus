@@ -13,6 +13,7 @@ import { addLimitItem, columnFromMenu, createLimitModal, limitFor, setLimit } fr
 import { cardContext, addMoveItems, columnLabel } from './move.js';
 import { addDateItems, createDateModal } from './date-actions.js';
 import { propertyKey } from './properties.js';
+import { staleFor } from './stale.js';
 import { cardTarget, peekTarget, createCardModal } from './peek.js';
 import { openCard } from './open.js';
 import { CardClick, normalizeSettings } from './settings.js';
@@ -101,11 +102,13 @@ export default class BasesBoardPlus extends Plugin {
     return settings;
   }
   layoutOptions(view) {
-    const { features, hideWhenEmpty, dateProperty, fadedColumns, checklistProgress } = this.boardSettings(view);
+    const { features, hideWhenEmpty, dateProperty, fadedColumns, checklistProgress, staleCards, staleDays } = this.boardSettings(view);
+    const finished = column => Boolean(column.group) && fadedColumns.includes(groupKey(column.group));
     // A card in a faded column is finished, so its date is no longer a deadline.
-    const hiddenIn = column => (dateProperty && column.group && fadedColumns.includes(groupKey(column.group)) ? [dateProperty] : []);
+    const hiddenIn = column => (dateProperty && finished(column) ? [dateProperty] : []);
     const titleCount = checklistProgress ? entry => checklistCount(this.app.metadataCache.getFileCache(entry.file)).total > 0 : null;
-    return { compactCards: features.compactCards, fitColumns: features.fitColumns, hideWhenEmpty, hiddenIn, titleCount };
+    const isStale = staleCards ? (entry, column) => staleFor(entry.file, staleDays, finished(column), new Date()) !== null : null;
+    return { compactCards: features.compactCards, fitColumns: features.fitColumns, hideWhenEmpty, hiddenIn, titleCount, isStale };
   }
   // The modules wrap the same prototype methods in a fixed order, and a restore
   // only undoes the outermost wrapper, so they are rebuilt as a group. Other settings are read per event.
@@ -120,7 +123,8 @@ export default class BasesBoardPlus extends Plugin {
     const keys = ['compactCards', 'fitColumns', 'collapsibleColumns', 'scrollRestore'];
     const decorBefore = decorOptions(before), decorAfter = decorOptions(this.settings);
     if (keys.every(key => before.features[key] === f[key]) && before.tagFilter === this.settings.tagFilter) {
-      const layoutKey = settings => JSON.stringify([settings.hideWhenEmpty, settings.dateProperty, settings.fadedColumns, settings.checklistProgress]);
+      const layoutKey = settings => JSON.stringify([settings.hideWhenEmpty, settings.dateProperty, settings.fadedColumns, settings.checklistProgress,
+        settings.staleCards, settings.staleDays]);
       if (layoutKey(before) !== layoutKey(this.settings)) this.compact?.refresh();
       if (JSON.stringify(decorBefore) !== JSON.stringify(decorAfter)) this.decor?.refresh();
       return;

@@ -7,7 +7,7 @@ import { colorCard, valueColor } from './card-color.js';
 import { checklistCount, markProgress } from './checklist.js';
 import { DIMMED } from './tag-filter.js';
 import { sameProperty } from './properties.js';
-import { idleDays, markStale } from './stale.js';
+import { markStale, reserveStaleSpace, staleFor } from './stale.js';
 
 const FADED = 'bkt-faded';
 const FINISH_DATE = 'bkt-finish-date';
@@ -100,9 +100,8 @@ export class BoardDecor {
     const finished = column !== null && fadedColumns.includes(column);
     // The date this column writes on a card that enters it is when the card was finished.
     const finishDate = finished ? columnDates[column] : null;
-    const mtime = card.entry.file?.stat?.mtime;
-    const idle = staleDays && !finished && Number.isFinite(mtime) ? idleDays(mtime, this.now()) : null;
-    if (card.el) markStale(card.el, idle !== null && idle >= staleDays ? idle : null);
+    if (card.el) markStale(card.el, staleFor(card.entry.file, staleDays, finished, this.now()));
+    reserveStaleSpace(card);
     for (const prop of card.props) {
       prop.el.classList.toggle(FINISH_DATE, Boolean(finishDate) && sameProperty(prop.prop, finishDate));
       const dated = dateProperty && !finished && sameProperty(prop.prop, dateProperty);
@@ -131,6 +130,7 @@ export class BoardDecor {
       for (const column of view.columns || []) { column.containerEl?.classList.remove(FADED); clearLimit(column); }
       for (const card of [...(view.columns || []).flatMap(column => column.items || []), ...(view.unusedItems || [])]) {
         if (card.el) { colorCard(card.el, null); card.el.classList.remove(DIMMED); markStale(card.el, null); }
+        if (card.props) reserveStaleSpace(card);
         if (card.props?.[0]?.lineEl) markProgress(card.props[0].lineEl, null);
         card.props?.forEach(prop => { prop.el.classList.remove(FINISH_DATE); markDate(prop, null); if (prop.lineEl) colorTags(prop.lineEl, {}); });
       }

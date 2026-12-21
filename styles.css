@@ -229,6 +229,20 @@
   color: var(--color-green);
 }
 
+/* Only the last visible line of a stale card keeps space for the idle time. A date pill gets narrower instead, so its color ends before the mark. */
+.bases-kanban-card {
+  --bkt-stale-space: calc(5 * var(--font-ui-smaller) + var(--size-4-4));
+}
+
+.bases-kanban-card .bases-kanban-card-property .bases-kanban-card-line.bkt-has-stale {
+  padding-inline-end: var(--bkt-stale-space);
+}
+
+.bases-kanban-container.bkt-date-backgrounds :is(.bkt-date-late, .bkt-date-soon) .bases-kanban-card-line.bkt-has-stale {
+  max-width: calc(100% - var(--size-4-1) - var(--bkt-stale-space));
+  padding-inline-end: var(--size-4-1);
+}
+
 /* The name and color fields of the color dialog. */
 .bkt-color-row {
   display: flex;

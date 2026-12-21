@@ -1,6 +1,7 @@
 import { patchMethod } from './patch.js';
 import { PROGRESS_SPACE } from './checklist.js';
 import { sameProperty } from './properties.js';
+import { STALE_SPACE, reserveStaleSpace } from './stale.js';
 
 function emptyValue(entry, prop) {
   const value = entry.getValue(prop);
@@ -8,15 +9,20 @@ function emptyValue(entry, prop) {
   if (value != null && !('data' in value)) return typeof value.isTruthy === 'function' && !value.isTruthy();
   return value == null || value.data == null || value.data === '' || (Array.isArray(value.data) && value.data.length === 0);
 }
-// The sample title can show a checklist count, so its padding is read without the space kept for one, and with it when counts show.
-function titleStyle(win, line, counts) {
-  const had = line.classList.contains(PROGRESS_SPACE);
-  line.classList.remove(PROGRESS_SPACE);
+const SPACES = [PROGRESS_SPACE, STALE_SPACE];
+// The sample title can keep space for a count or an idle mark, so its padding is read without any, then with each space in use.
+function titleStyle(win, line, spaces) {
+  const had = SPACES.filter(name => line.classList.contains(name));
+  line.classList.remove(...SPACES);
   const read = win.getComputedStyle(line);
   const style = { whiteSpace: read.whiteSpace, font: read.font, lineHeight: read.lineHeight, letterSpacing: read.letterSpacing, wordSpacing: read.wordSpacing,
-    padding: read.padding, paddingInlineEnd: read.paddingInlineEnd, borderWidth: read.borderWidth, boxSizing: read.boxSizing, countEnd: read.paddingInlineEnd };
-  if (counts) { line.classList.add(PROGRESS_SPACE); style.countEnd = win.getComputedStyle(line).paddingInlineEnd; }
-  line.classList.toggle(PROGRESS_SPACE, had);
+    padding: read.padding, borderWidth: read.borderWidth, boxSizing: read.boxSizing, ends: { '': read.paddingInlineEnd } };
+  for (const name of spaces) {
+    line.classList.add(name);
+    style.ends[name] = win.getComputedStyle(line).paddingInlineEnd;
+    line.classList.remove(name);
+  }
+  line.classList.add(...had);
   return style;
 }
 const named = (names, prop) => names.some(name => sameProperty(prop, name));
@@ -25,7 +31,7 @@ export function rowsFor(entries, properties, measurements, titleHeightFor, hideW
   let top = 0;
   const rows = entries.map(entry => {
     const hidden = properties.map((prop, index) => index > 0 && (named(hideAlways, prop) || (named(hideWhenEmpty, prop) && emptyValue(entry, prop))));
-    const measured = titleHeightFor?.(entry, properties[0]);
+    const measured = titleHeightFor?.(entry, properties[0], hidden.slice(1).every(Boolean));
     const titleHeight = Math.max(measurements.titleHeight, Number.isFinite(measured) && measured > 0 ? measured : measurements.titleHeight);
     const height = measurements.cardHeight - hidden.filter(Boolean).length * (measurements.propHeight + measurements.propGap)
       + titleHeight - measurements.titleHeight;
@@ -64,13 +70,13 @@ export class CompactLayout {
     const width = column.innerEl.clientWidth - (view.measurements.cardPad.start || 0) - (view.measurements.cardPad.end || 0);
     if (!win || !Number.isFinite(width) || width <= 0) return null;
     line.closest('.bases-kanban-card')?.classList.add('bkt-wrap');
-    const titleCount = this.options().titleCount;
-    const style = titleStyle(win, line, Boolean(titleCount));
+    const { titleCount, isStale } = this.options(view);
+    const style = titleStyle(win, line, [...(titleCount ? [PROGRESS_SPACE] : []), ...(isStale ? [STALE_SPACE] : [])]);
     // styles.css can apply after the first layout pass, which nothing repeats.
     // Measuring the native one-line style then would clip every wrapped title.
     if (style.whiteSpace !== 'normal') { this.retryWhenStyled(win); return null; }
     this.styleRetries = 0;
-    const signature = [width, style.font, style.lineHeight, style.letterSpacing, style.wordSpacing, style.padding, style.countEnd, style.borderWidth, style.boxSizing].join('|');
+    const signature = [width, style.font, style.lineHeight, style.letterSpacing, style.wordSpacing, style.padding, JSON.stringify(style.ends), style.borderWidth, style.boxSizing].join('|');
     let cached = this.titleMeasurements.get(column);
     if (!cached || cached.signature !== signature) {
       const element = doc.createElement('div');
@@ -85,14 +91,14 @@ export class CompactLayout {
       this.titleMeasurements.set(column, cached);
     }
     return {
-      measure: (entry, property) => {
+      measure: (entry, property, last) => {
         const value = entry.getValue(property);
         const text = value == null ? '' : typeof value.data === 'string' || typeof value.data === 'number' ? String(value.data) : value.toString();
-        const count = Boolean(titleCount?.(entry));
-        const key = property + '\n' + count + '\n' + text;
+        const space = last && isStale?.(entry, column) ? STALE_SPACE : titleCount?.(entry) ? PROGRESS_SPACE : '';
+        const key = property + '\n' + space + '\n' + text;
         if (!cached.heights.has(key)) {
           if (!cached.element.isConnected) column.innerEl.appendChild(cached.element);
-          cached.element.style.paddingInlineEnd = count ? style.countEnd : style.paddingInlineEnd;
+          cached.element.style.paddingInlineEnd = style.ends[space];
           cached.element.textContent = text;
           cached.heights.set(key, Math.ceil(cached.element.getBoundingClientRect().height));
         }
@@ -188,6 +194,7 @@ export class CompactLayout {
           prop.el.style.height = (index === 0 ? row.titleHeight : measurements.propHeight) + 'px';
           top += (index === 0 ? row.titleHeight : measurements.propHeight) + measurements.propGap;
         });
+        reserveStaleSpace(item);
         item.el.setCssStyles({ top: row.top + 'px', insetInlineStart: '0', insetInlineEnd: '0', minHeight: row.height + 'px' });
         next.push(item);
         elements.push(item.el);

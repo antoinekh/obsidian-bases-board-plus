@@ -509,3 +509,12 @@ test('the date menu writes the key the note already has, whatever its case', asy
   assert.equal('due' in file.fm, false);
   assert.match(file.fm.Due, /^\d{4}-\d{2}-\d{2}$/);
 });
+
+test('compact cards know which cards are stale', async () => {
+  const f = await fixture({ staleCards: true, staleDays: 5, fadedColumns: ['Done'] });
+  const old = { file: { stat: { mtime: Date.now() - 10 * 86400000 } } };
+  const { isStale } = f.plugin.layoutOptions(f.view);
+  assert.deepEqual([isStale(old, f.column), isStale(old, f.done), isStale({ file: { stat: { mtime: Date.now() } } }, f.column)], [true, false, false]);
+  await f.plugin.updateSettings(s => { s.staleCards = false; });
+  assert.equal(f.plugin.layoutOptions(f.view).isStale, null);
+});

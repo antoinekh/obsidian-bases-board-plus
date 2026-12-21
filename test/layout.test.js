@@ -110,6 +110,12 @@ test('a property is hidden whatever the case of its name in the settings', () =>
   assert.deepEqual(rowsFor([entry('a')], ['Name', 'note.Reference'], measurements, undefined, ['reference']).rows[0].hidden, [false, true]);
 });
 
+test('the title measurer knows when the title is the last visible line', () => {
+  const seen = [];
+  rowsFor([entry('a'), entry('b', 'x')], ['Name', 'Reference'], measurements, (item, property, last) => { seen.push(last); return 24; }, REFERENCE);
+  assert.deepEqual(seen, [true, false]);
+});
+
 test('compact eligibility excludes pending and cross-column moves', () => {
   const group = { entries: [{ file: { path: 'a' } }] }, moving = group.entries[0];
   const view = { data: { properties: ['Name', 'Reference'] }, cardDrag: { entry: moving, col: { group } } };
@@ -262,26 +268,28 @@ test('titles are not measured until the wrap styles apply, then the layout refre
   assert.equal(frames.length, 0);
 });
 
-test('only titles with a checklist count are measured with the space kept for it', () => {
+test('titles are measured with the space kept for a checklist count or an idle mark', () => {
   const doc = document.implementation.createHTMLDocument('');
   const card = doc.createElement('div'), line = doc.createElement('div'), inner = doc.createElement('div');
   card.appendChild(line);
   line.classList.add('bkt-has-progress');
   const padding = [];
   const win = { getComputedStyle: el => ({ whiteSpace: 'normal', font: '15px x', lineHeight: '21px', letterSpacing: 'normal', wordSpacing: '0px', padding: '0px', borderWidth: '0px', boxSizing: 'border-box',
-    paddingInlineEnd: el.classList.contains('bkt-has-progress') ? '52px' : '0px' }) };
+    paddingInlineEnd: el.classList.contains('bkt-has-stale') ? '76px' : el.classList.contains('bkt-has-progress') ? '52px' : '0px' }) };
   Object.defineProperty(doc, 'defaultView', { value: win });
   HTMLElement.prototype.getBoundingClientRect = function() { padding.push(this.style.paddingInlineEnd); return { height: 21 }; };
   const view = { measurements: { cardPad: { start: 0, end: 0 } }, columns: [] };
   const column = { view, items: [{ props: [{ lineEl: line }] }], innerEl: inner };
   Object.defineProperty(inner, 'clientWidth', { value: 262 });
   const counted = new Set(['b']);
-  const manager = new CompactLayout(() => ({ ...hideReference(), titleCount: entry => counted.has(entry.file.path) }));
+  const manager = new CompactLayout(() => ({ ...hideReference(), titleCount: entry => counted.has(entry.file.path), isStale: () => true }));
   const measurer = manager.titleMeasurer(column);
   measurer.measure(entry('a'), 'Name');
   measurer.measure(entry('b'), 'Name');
-  assert.deepEqual(padding, ['0px', '52px']);
+  measurer.measure(entry('b'), 'Name', true);
+  assert.deepEqual(padding, ['0px', '52px', '76px'], 'the idle mark needs space only on the last line');
   assert.equal(line.classList.contains('bkt-has-progress'), true, 'the sample title keeps its class');
+  assert.equal(line.classList.contains('bkt-has-stale'), false);
   delete HTMLElement.prototype.getBoundingClientRect;
 });
 
