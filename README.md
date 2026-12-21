@@ -32,6 +32,8 @@ Enter a date property under **Date colors**, for example `due`. On every card th
 
 With a property under **Date colors**, right-click a card, or on mobile press and hold it, and choose **Set due** (the name of your property) to set it to **Today**, **Tomorrow**, **Next Monday** or **In 1 week**, without opening the note. **Clear** removes the date when the note has one. The date is written as `YYYY-MM-DD` in the note's properties. Formulas and file dates cannot be set, so they get no menu. Turn off **Date menu** to remove the item.
 
+![The card menu with Set due open: Today, Tomorrow, Next Monday, In 1 week and Clear](img/date-menu.png)
+
 ### Tag colors
 
 **Tag colors** has one row per tag, with a color picker. Click **+** to add a tag, such as `urgent` or `who/`, and the delete button of a row to remove it. A tag on a card gets its color as text, with a light background. A tag that ends with `/` colors every tag under it, such as `#who/ana`. An exact tag wins over a prefix, and a longer prefix over a shorter one. Case is ignored.
@@ -123,6 +125,8 @@ views:
 
 The other settings, such as colors and card spacing, are the same on every board.
 
+![The Board settings dialog: the card color property is priority, the other fields show the global values in grey](img/board-settings.png)
+
 ## Settings
 
 | Group | Setting | Default |
@@ -160,6 +164,8 @@ The other settings, such as colors and card spacing, are the same on every board
 | Navigation | Restore scroll position | On |
 
 These are the global settings; a board can change some of them under **Board settings**. The settings show up in Obsidian's settings search. Changing compact cards, fit columns to cards, collapsible columns or restore scroll position resets the remembered scroll positions on open boards.
+
+<img src="img/settings.png" alt="The Cards settings: hide when empty, hide property labels, card spacing sliders, date colors, date menu and the date color pickers" width="434">
 
 ## Requirements
 
