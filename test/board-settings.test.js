@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { BOARD_FIELDS, boardFromTexts, boardOverrides, boardTexts, createBoardModal, withBoard } from '../src/board-settings.js';
+import { BOARD_FIELDS, boardFromTexts, boardOverrides, boardTexts, createBoardModal, setBoardLimits, withBoard } from '../src/board-settings.js';
 import { normalizeSettings } from '../src/settings.js';
 import { addObsidianDom, FakeModal } from './dom.js';
 
@@ -49,4 +49,11 @@ test('Enter in a field saves the dialog', () => {
   input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
   assert.deepEqual(saved, [{ soonDays: 7 }]);
   assert.equal(modal.closed, true);
+});
+
+test('card limits are kept in the board block, next to the other keys', () => {
+  assert.deepEqual(boardOverrides({ cardLimits: { ongoing: 3, todo: 0, done: 'x' } }), { cardLimits: { ongoing: 3 } });
+  assert.deepEqual(setBoardLimits({ dateProperty: 'due' }, { ongoing: 3 }), { dateProperty: 'due', cardLimits: { ongoing: 3 } });
+  assert.deepEqual(setBoardLimits({ dateProperty: 'due', cardLimits: { ongoing: 3 } }, {}), { dateProperty: 'due' });
+  assert.deepEqual(setBoardLimits(undefined, undefined), {});
 });

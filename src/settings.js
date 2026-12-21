@@ -22,6 +22,9 @@ const spacing = (value, fallback) => (Number.isInteger(value) && value >= 0 && v
 const nameList = items => [...new Set(items.filter(item => typeof item === 'string').map(item => item.trim()).filter(Boolean))];
 const propertyList = items => [...new Set(items.filter(item => typeof item === 'string').map(propertyName).filter(Boolean))];
 
+// Column limits of one board: whole numbers above 0.
+export const cleanLimits = value => (plain(value) ? Object.fromEntries(Object.entries(value).filter(([, limit]) => Number.isInteger(limit) && limit > 0)) : {});
+
 // Always returns fresh objects and arrays, so callers can mutate the result.
 export function normalizeSettings(raw) {
   const data = plain(raw) ? raw : {};
@@ -35,8 +38,8 @@ export function normalizeSettings(raw) {
   const limits = {};
   if (plain(data.limits)) {
     for (const [key, columns] of Object.entries(data.limits)) {
-      const valid = plain(columns) ? Object.entries(columns).filter(([, limit]) => Number.isInteger(limit) && limit > 0) : [];
-      if (valid.length) limits[key] = Object.fromEntries(valid);
+      const valid = cleanLimits(columns);
+      if (Object.keys(valid).length) limits[key] = valid;
     }
   }
   return {

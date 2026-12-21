@@ -14,7 +14,8 @@ const FINISH_DATE = 'bkt-finish-date';
 const DATE_CLASSES = { [DueState.LATE]: 'bkt-date-late', [DueState.SOON]: 'bkt-date-soon' };
 
 export function decorOptions(settings) {
-  return { fadedColumns: settings.fadedColumns, columnDates: settings.columnDates, limits: settings.columnLimits ? settings.limits : {},
+  return { fadedColumns: settings.fadedColumns, columnDates: settings.columnDates, columnLimits: settings.columnLimits, limits: settings.columnLimits ? settings.limits : {},
+    cardLimits: settings.columnLimits ? settings.cardLimits : undefined,
     dateProperty: settings.dateProperty, soonDays: settings.soonDays, tagColors: settings.tagColors,
     colorProperty: settings.colorProperty, cardColors: settings.colorProperty ? settings.cardColors : {},
     checklistProgress: settings.checklistProgress, staleDays: settings.staleCards ? settings.staleDays : null };
@@ -116,7 +117,7 @@ export class BoardDecor {
     if (!column.group || !column.containerEl) return;
     const options = this.options(column.view);
     column.containerEl.classList.toggle(FADED, options.fadedColumns.includes(groupKey(column.group)));
-    decorateLimit(column, limitFor(options.limits, column.view, column.group));
+    decorateLimit(column, limitFor(options, column.view, column.group));
   }
   refresh() {
     for (const view of this.views) {

@@ -1,4 +1,4 @@
-import { formatPairs, formatPropertyList, normalizeSettings, parseNameList, parsePairs, parsePropertyList } from './settings.js';
+import { cleanLimits, formatPairs, formatPropertyList, normalizeSettings, parseNameList, parsePairs, parsePropertyList } from './settings.js';
 
 // The view's block in the .base file, so the settings follow the board through renames, copies and sync.
 export const BOARD_KEY = 'boardPlus';
@@ -16,8 +16,14 @@ const plain = value => Boolean(value) && typeof value === 'object' && !Array.isA
 export function boardOverrides(raw) {
   if (!plain(raw)) return {};
   const clean = normalizeSettings(raw);
-  return Object.fromEntries(BOARD_FIELDS.filter(field => Object.hasOwn(raw, field.key) && (field.key !== 'soonDays' || clean.soonDays === raw.soonDays))
+  const overrides = Object.fromEntries(BOARD_FIELDS.filter(field => Object.hasOwn(raw, field.key) && (field.key !== 'soonDays' || clean.soonDays === raw.soonDays))
     .map(field => [field.key, clean[field.key]]));
+  return plain(raw.cardLimits) ? { ...overrides, cardLimits: cleanLimits(raw.cardLimits) } : overrides;
+}
+// Limits are set from the column menu, so the dialog has no field for them.
+export function setBoardLimits(raw, limits) {
+  const { cardLimits: _, ...rest } = plain(raw) ? raw : {};
+  return Object.keys(limits ?? {}).length ? { ...rest, cardLimits: limits } : rest;
 }
 export const withBoard = (settings, raw) => ({ ...settings, ...boardOverrides(raw) });
 export function boardTexts(raw) {

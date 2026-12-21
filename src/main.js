@@ -1,15 +1,15 @@
 import { Plugin, Menu, Modal, Notice, Platform, Scope, TFile, apiVersion, getFrontMatterInfo, parseYaml, setIcon } from 'obsidian';
 import { MIN_VERSION, supported, contextFor, planOrder, dropSlot, applyOrder, reorder } from './order.js';
 import { CompactLayout, slotForRows, boundaryForRows } from './layout.js';
-import { CollapsedStore, ColumnCollapse, dropKeys, groupKey, renameKeys } from './collapse.js';
+import { CollapsedStore, ColumnCollapse, dropKeys, groupKey, renameKeys, viewKey } from './collapse.js';
 import { ScrollMemory } from './scroll.js';
 import { ColumnDates } from './dates.js';
 import { BoardDecor, decorOptions } from './decor.js';
-import { BOARD_KEY, addBoardItem, createBoardModal, withBoard } from './board-settings.js';
+import { BOARD_KEY, addBoardItem, boardOverrides, createBoardModal, setBoardLimits, withBoard } from './board-settings.js';
 import { TagFilter } from './tag-filter.js';
 import { applyBoardStyle, boardStyle } from './board-style.js';
 import { checklistCount } from './checklist.js';
-import { addLimitItem, columnFromMenu, createLimitModal, limitFor, setLimit } from './limits.js';
+import { addLimitItem, boardLimits, columnFromMenu, createLimitModal, limitFor, withLimit } from './limits.js';
 import { cardContext, addMoveItems, columnLabel } from './move.js';
 import { addDateItems, createDateModal, isoDate } from './date-actions.js';
 import { propertyKey } from './properties.js';
@@ -219,21 +219,28 @@ export default class BasesBoardPlus extends Plugin {
     addDateItems(menu, file, property, front?.[propertyKey(front, property)], write, new Date(),
       (name, current) => new this.DateModal(this.app, name, current, date => write(name, date)).open());
   }
+  saveBoard(view, raw) {
+    view.config.set(BOARD_KEY, Object.keys(raw).length ? raw : null);
+    // Obsidian reloads the view when it reads the saved file back, which can come much later.
+    view.updateVirtualDisplay();
+  }
+  saveLimit(view, group, limit) {
+    const limits = withLimit(boardLimits(this.boardSettings(view), view), group, limit), key = viewKey(view);
+    if (Object.hasOwn(this.settings.limits, key)) void this.updateSettings(s => { delete s.limits[key]; });
+    this.saveBoard(view, setBoardLimits(view.config.get(BOARD_KEY), limits));
+  }
   columnMenu(event) {
     const column = this.active ? columnFromMenu(this.liveViews(), event.target) : null;
     if (!column) return;
-    const menu = Menu.forEvent(event);
-    if (this.settings.columnLimits) addLimitItem(menu, column, limitFor(this.settings.limits, column.view, column.group), (target, limit) => {
-      new this.LimitModal(this.app, target, limit, value => void this.updateSettings(s => setLimit(s.limits, target.view, target.group, value))).open();
-    });
     const { view } = column;
-    if (typeof view.config?.set === 'function') addBoardItem(menu, () => {
+    if (typeof view.config?.set !== 'function') return;
+    const menu = Menu.forEvent(event);
+    if (this.settings.columnLimits) addLimitItem(menu, column, limitFor(this.boardSettings(view), view, column.group), (target, limit) => {
+      new this.LimitModal(this.app, target, limit, value => this.saveLimit(target.view, target.group, value)).open();
+    });
+    addBoardItem(menu, () => {
       new this.BoardModal(this.app, view.config.name || columnLabel(column), view.config.get(BOARD_KEY), this.settings,
-        raw => {
-          view.config.set(BOARD_KEY, Object.keys(raw).length ? raw : null);
-          // Obsidian reloads the view when it reads the saved file back, which can come much later.
-          view.updateVirtualDisplay();
-        }).open();
+        raw => this.saveBoard(view, setBoardLimits(raw, boardOverrides(view.config.get(BOARD_KEY)).cardLimits))).open();
     });
   }
   // Fitted columns are short drop targets, so they fill the board while a card is dragged.

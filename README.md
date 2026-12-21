@@ -93,7 +93,7 @@ List columns under **Faded columns**, for example `done`. Their cards are faded,
 
 ### Card limits
 
-Turn on **Card limits**, then right-click a column header and choose **Set card limit** to limit the work in progress, for example 6 cards in `ongoing`. The header shows the count against the limit, such as `7/6`, in a warning color when the column has more cards than its limit. A limit never blocks a move. Leave the prompt empty to remove the limit. Limits are saved per Base file, view and column in the plugin's data, not in the `.base` file, and follow Base renames.
+Turn on **Card limits**, then right-click a column header and choose **Set card limit** to limit the work in progress, for example 6 cards in `ongoing`. The header shows the count against the limit, such as `7/6`, in a warning color when the column has more cards than its limit. A limit never blocks a move. Leave the prompt empty to remove the limit. Limits are saved under the view in the board's `.base` file, as `cardLimits` next to the board settings. Limits set with version 0.1.0 are in the plugin's data; they still apply, and move to the `.base` file when you change a limit of that board.
 
 ![The column menu with Set card limit, and the card limit prompt for the waiting column](img/card-limit.png)
 
@@ -187,7 +187,7 @@ Manually: download `main.js`, `manifest.json` and `styles.css` from the [latest 
 
 ## Privacy
 
-No network requests and no background note scans. Notes and files are written only by actions you take. Reordering writes the order property, and with automatic sorting also the board's sort in its `.base` file. Move to column uses Obsidian's own move, which changes the grouping property or moves the file. Column dates add or remove a date property in the same write as a move. The date menu writes the date property of the card's note. Board settings are written to the board's `.base` file. Edits in the card popup save to the note like any editor.
+No network requests and no background note scans. Notes and files are written only by actions you take. Reordering writes the order property, and with automatic sorting also the board's sort in its `.base` file. Move to column uses Obsidian's own move, which changes the grouping property or moves the file. Column dates add or remove a date property in the same write as a move. The date menu writes the date property of the card's note. Board settings and card limits are written to the board's `.base` file. Edits in the card popup save to the note like any editor.
 
 ## Development
 

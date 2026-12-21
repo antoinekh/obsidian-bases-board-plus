@@ -3,18 +3,13 @@ import { columnLabel } from './move.js';
 
 const OVER = 'bkt-over-limit';
 
-// limits maps a board, as viewKey gives it, to the limit of each column.
-export function limitFor(limits, view, group) {
-  const key = viewKey(view);
-  return key === null ? 0 : limits[key]?.[groupKey(group)] || 0;
-}
+// Limits set on the board win over those that plugin data keeps from older versions, by viewKey.
+export const boardLimits = (settings, view) => settings.cardLimits ?? settings.limits?.[viewKey(view)] ?? {};
+export const limitFor = (settings, view, group) => boardLimits(settings, view)[groupKey(group)] || 0;
 // A limit of 0 removes it.
-export function setLimit(limits, view, group, limit) {
-  const key = viewKey(view);
-  if (key === null) return;
-  const columns = { ...limits[key] }, id = groupKey(group);
-  if (limit > 0) columns[id] = limit; else delete columns[id];
-  if (Object.keys(columns).length) limits[key] = columns; else delete limits[key];
+export function withLimit(limits, group, limit) {
+  const { [groupKey(group)]: _, ...columns } = limits;
+  return limit > 0 ? { ...columns, [groupKey(group)]: limit } : columns;
 }
 export function parseLimit(text) {
   const limit = Number(String(text ?? '').trim());

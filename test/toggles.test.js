@@ -98,28 +98,50 @@ test('faded columns repaint on a change without a rebuild', async () => {
   assert.equal(f.column.containerEl.classList.contains('bkt-faded'), false);
 });
 
+// Gives the fixture's board a config that stores its .base block.
+function keepBoard(f, stored = {}) {
+  Object.assign(f.view.config, { get: key => stored[key], set: (key, value) => { if (value === null) delete stored[key]; else stored[key] = value; } });
+  return stored;
+}
+const limitItems = (Menu, event) => Menu.forEvent(event).items.filter(item => item.title.includes('limit'));
+
 test('card limits add a column menu item only while they are on, and save the typed limit', async () => {
   const f = await wired();
   Object.assign(f.view.config, { getViewName: () => 'Board' });
   f.view.queryController.query = { file: { path: 'a.base' } };
+  const stored = keepBoard(f);
   const rightClick = () => { const event = { target: f.target }; f.doc.bubbleListeners.contextmenu(event); return event; };
   const { Menu } = await import('obsidian');
-  assert.equal(Menu.forEvent(rightClick()).items.length, 0, 'off by default');
+  assert.equal(limitItems(Menu, rightClick()).length, 0, 'off by default');
   await f.plugin.updateSettings(s => { s.columnLimits = true; });
-  const menu = Menu.forEvent(rightClick());
-  assert.deepEqual(menu.items.map(item => item.title), ['Set card limit']);
+  const items = limitItems(Menu, rightClick());
+  assert.deepEqual(items.map(item => item.title), ['Set card limit']);
   const prompts = [];
   f.plugin.LimitModal = class { constructor(app, column, limit, onSubmit) { prompts.push({ column, limit, onSubmit }); } open() {} };
-  menu.items[0].click();
+  items[0].click();
   assert.equal(prompts[0].column, f.column);
   prompts[0].onSubmit(2);
   await new Promise(resolve => setImmediate(resolve));
-  assert.deepEqual(f.plugin.savedData.limits, { 'a.base\u0000Board': { Todo: 2 } });
+  assert.deepEqual(stored.boardPlus, { cardLimits: { Todo: 2 } }, 'the limit is in the .base file');
+  assert.deepEqual(f.plugin.settings.limits, {});
   assert.equal(f.column.containerEl.classList.contains('bkt-over-limit'), true, 'three cards over a limit of two');
-  assert.deepEqual(Menu.forEvent(rightClick()).items.map(item => item.title), ['Change card limit']);
+  assert.deepEqual(limitItems(Menu, rightClick()).map(item => item.title), ['Change card limit']);
   await f.plugin.updateSettings(s => { s.columnLimits = false; });
   assert.equal(f.column.containerEl.classList.contains('bkt-over-limit'), false, 'limits turned off keep their values but show nothing');
-  assert.deepEqual(f.plugin.settings.limits, { 'a.base\u0000Board': { Todo: 2 } });
+  assert.deepEqual(stored.boardPlus, { cardLimits: { Todo: 2 } });
+  prompts[0].onSubmit(0);
+  assert.equal('boardPlus' in stored, false);
+});
+
+test('older limits of the plugin data move to the .base file with the next limit change', async () => {
+  const f = await fixture({ columnLimits: true, limits: { 'a.base\u0000Board': { Todo: 2, Done: 5 }, 'b.base\u0000Board': { x: 1 } } });
+  f.view.config.getViewName = () => 'Board';
+  f.view.queryController.query = { file: { path: 'a.base' } };
+  const stored = keepBoard(f, { boardPlus: { dateProperty: 'due' } });
+  f.plugin.saveLimit(f.view, f.group, 4);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(stored.boardPlus, { dateProperty: 'due', cardLimits: { Todo: 4, Done: 5 } });
+  assert.deepEqual(f.plugin.savedData.limits, { 'b.base\u0000Board': { x: 1 } });
 });
 
 test('a deleted Base file takes its saved state with it', async () => {
@@ -477,9 +499,8 @@ test('the card menu sets and clears the date property of the note', async () => 
 
 test('a board uses the settings kept in its .base file, and the column menu edits them', async () => {
   const f = await wired({ dateProperty: 'due', fadedColumns: ['Todo'] });
-  const stored = {};
-  Object.assign(f.view.config, { name: 'Board', get: key => stored[key], set: (key, value) => { if (value === null) delete stored[key]; else stored[key] = value; } });
-  Object.assign(f.view.config, { getViewName: () => 'Board' });
+  const stored = keepBoard(f);
+  Object.assign(f.view.config, { name: 'Board', getViewName: () => 'Board' });
   f.view.queryController.query = { file: { path: 'a.base' } };
   assert.equal(f.plugin.boardSettings(f.view), f.plugin.settings, 'no board settings');
   const { Menu } = await import('obsidian');
@@ -501,6 +522,10 @@ test('a board uses the settings kept in its .base file, and the column menu edit
   assert.deepEqual(f.plugin.layoutOptions(f.view).hiddenIn(f.done), ['deadline']);
   f.view.updateVirtualDisplay();
   assert.deepEqual([f.column.containerEl.classList.contains('bkt-faded'), f.done.containerEl.classList.contains('bkt-faded')], [false, true]);
+  stored.boardPlus = { cardLimits: { Todo: 2 } };
+  dialogs[0].onSave({ dateProperty: 'due' });
+  assert.deepEqual(stored.boardPlus, { dateProperty: 'due', cardLimits: { Todo: 2 } }, 'the dialog keeps the card limits');
+  delete stored.boardPlus;
   dialogs[0].onSave({});
   assert.equal('boardPlus' in stored, false, 'an empty board block is removed');
 });

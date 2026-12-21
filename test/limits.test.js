@@ -1,25 +1,26 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { limitFor, setLimit, parseLimit, decorateLimit, clearLimit, columnFromMenu, addLimitItem, createLimitModal } from '../src/limits.js';
+import { limitFor, withLimit, parseLimit, decorateLimit, clearLimit, columnFromMenu, addLimitItem, createLimitModal } from '../src/limits.js';
 import { renameKeys } from '../src/collapse.js';
 import { addObsidianDom, FakeModal } from './dom.js';
 
 const view = (path = 'a.base') => ({ queryController: { query: { file: { path } } }, config: { getViewName: () => 'Board' } });
 const KEY = 'a.base\u0000Board';
 
-test('limits are kept for each board and column, and 0 removes one', () => {
-  const limits = {}, board = view(), group = { key: 'ongoing' };
-  assert.equal(limitFor(limits, board, group), 0);
-  setLimit(limits, board, group, 6);
-  setLimit(limits, board, { key: 'todo' }, 10);
-  assert.deepEqual(limits, { [KEY]: { ongoing: 6, todo: 10 } });
-  assert.equal(limitFor(limits, board, group), 6);
-  assert.equal(limitFor(limits, view('b.base'), group), 0);
-  setLimit(limits, board, group, 0);
-  setLimit(limits, board, { key: 'todo' }, 0);
-  assert.deepEqual(limits, {});
-  setLimit(limits, {}, group, 3);
-  assert.deepEqual(limits, {}, 'a board without a key keeps no limit');
+test('limits come from the board, then from older plugin data', () => {
+  const group = { key: 'ongoing' }, limits = { [KEY]: { ongoing: 6 } };
+  assert.equal(limitFor({ limits }, view(), group), 6);
+  assert.equal(limitFor({ limits }, view('b.base'), group), 0);
+  assert.equal(limitFor({ limits, cardLimits: { ongoing: 2 } }, view(), group), 2);
+  assert.equal(limitFor({ limits, cardLimits: {} }, view(), group), 0, 'the board has no limit');
+  assert.equal(limitFor({}, {}, group), 0);
+});
+
+test('a limit of 0 removes it, and the other columns keep theirs', () => {
+  const limits = { ongoing: 6 };
+  assert.deepEqual(withLimit(limits, { key: 'todo' }, 10), { ongoing: 6, todo: 10 });
+  assert.deepEqual(withLimit(limits, { key: 'ongoing' }, 0), {});
+  assert.deepEqual(limits, { ongoing: 6 });
 });
 
 test('a limit is a positive whole number, anything else is no limit', () => {
