@@ -1,9 +1,5 @@
 # Changelog
 
-## Unreleased
-
-- Date menu: Pick a date… opens a calendar to set any date.
-
 ## 0.1.0
 
 - First release of Bases Board Plus, based on Bases Kanban Toolbox 1.0.2.
@@ -23,7 +19,7 @@
 - Fitted and collapsible columns.
 - Manual card order saved in a number property, with automatic sorting and an Undo last card reorder command.
 - Scroll positions are restored when you go back to a board.
-- Date menu: set the date property of a card to today, tomorrow, next Monday or in 1 week, or clear it, from the card menu.
+- Date menu: set the date property of a card to today, tomorrow, next Monday, in 1 week or a date from a calendar, or clear it, from the card menu.
 - Tag filter: click the tag chips above a board to dim the cards without those tags.
 - Stale cards: a card whose note has not changed for 14 days shows its idle time, such as 16 d idle.
 - Board settings: a board can have its own date property, days ahead, column dates, faded columns, card color property and hide when empty, saved in its .base file.
