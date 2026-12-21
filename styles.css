@@ -297,3 +297,7 @@ a.tag.bkt-tag-color {
   max-height: calc(100% - var(--safe-area-inset-top));
   margin-top: auto;
 }
+
+.bkt-date-input {
+  width: 100%;
+}

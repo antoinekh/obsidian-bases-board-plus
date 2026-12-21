@@ -11,7 +11,7 @@ import { applyBoardStyle, boardStyle } from './board-style.js';
 import { checklistCount } from './checklist.js';
 import { addLimitItem, columnFromMenu, createLimitModal, limitFor, setLimit } from './limits.js';
 import { cardContext, addMoveItems, columnLabel } from './move.js';
-import { addDateItems, propertyKey } from './date-actions.js';
+import { addDateItems, createDateModal, propertyKey } from './date-actions.js';
 import { cardTarget, peekTarget, createCardModal } from './peek.js';
 import { openCard } from './open.js';
 import { CardClick, normalizeSettings } from './settings.js';
@@ -44,6 +44,7 @@ export default class BasesBoardPlus extends Plugin {
     this.CardModal = createCardModal(Modal, setIcon, Platform.isMobile);
     this.LimitModal = createLimitModal(Modal);
     this.BoardModal = createBoardModal(Modal);
+    this.DateModal = createDateModal(Modal);
     this.registerEvent(this.app.vault.on('rename', (file, oldPath) => {
       this.collapsedStore.rename(oldPath, file.path);
       const limits = { ...this.settings.limits };
@@ -188,13 +189,15 @@ export default class BasesBoardPlus extends Plugin {
   }
   addDateMenu(menu, file, property) {
     const front = this.app.metadataCache.getFileCache(file)?.frontmatter;
-    addDateItems(menu, file, property, front?.[propertyKey(front, property)], (name, value) => {
+    const write = (name, value) => {
       this.app.fileManager.processFrontMatter(file, data => {
         const key = propertyKey(data, name);
         if (value) data[key] = value; else delete data[key];
       })
         .catch(error => new Notice('Date not changed: ' + error.message, 8000));
-    });
+    };
+    addDateItems(menu, file, property, front?.[propertyKey(front, property)], write, new Date(),
+      (name, current) => new this.DateModal(this.app, name, current, date => write(name, date)).open());
   }
   columnMenu(event) {
     const column = this.active ? columnFromMenu(this.liveViews(), event.target) : null;

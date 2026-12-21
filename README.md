@@ -36,7 +36,7 @@ Enter a date property under **Date colors**, for example `due`. On every card th
 
 ### Date menu
 
-With a property under **Date colors**, right-click a card, or on mobile press and hold it, and choose **Set due** (the name of your property) to set it to **Today**, **Tomorrow**, **Next Monday** or **In 1 week**, without opening the note. **Clear** removes the date when the note has one. The date is written as `YYYY-MM-DD` in the note's properties. Formulas and file dates cannot be set, so they get no menu. Turn off **Date menu** to remove the item.
+With a property under **Date colors**, right-click a card, or on mobile press and hold it, and choose **Set due** (the name of your property) to set it to **Today**, **Tomorrow**, **Next Monday** or **In 1 week**, without opening the note. **Pick a date…** opens a calendar on the current date, or on today when the note has none. **Clear** removes the date when the note has one. The date is written as `YYYY-MM-DD` in the note's properties. Formulas and file dates cannot be set, so they get no menu. Turn off **Date menu** to remove the item.
 
 ![The card menu with Set due open: Today, Tomorrow, Next Monday, In 1 week and Clear](img/date-menu.png)
 

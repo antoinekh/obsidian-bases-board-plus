@@ -1,6 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { addDateItems, dateChoices, isoDate, propertyKey, writableProperty } from '../src/date-actions.js';
+import { addDateItems, createDateModal, dateChoices, dateValue, isoDate, propertyKey, writableProperty } from '../src/date-actions.js';
+import { addObsidianDom, FakeModal } from './dom.js';
 
 function fakeMenu(withSubmenus = true) {
   const items = [];
@@ -50,4 +51,33 @@ test('the note keeps the case of its property key', () => {
   assert.equal(propertyKey({ Due: '2026-12-01', done: '' }, 'due'), 'Due');
   assert.equal(propertyKey({ done: '' }, 'due'), 'due', 'a new key uses the setting');
   assert.equal(propertyKey(undefined, 'due'), 'due');
+});
+
+test('Pick a date comes before Clear and gets the property and its current value', () => {
+  const picks = [], menu = fakeMenu();
+  addDateItems(menu, file, 'due', '2026-12-01', () => {}, sunday, (property, current) => picks.push([property, current]));
+  assert.deepEqual(menu.items[0].sub.items.map(item => item.title), ['Today', 'Tomorrow', 'Next Monday', 'In 1 week', 'Pick a date…', 'Clear']);
+  menu.items[0].sub.items[4].click();
+  assert.deepEqual(picks, [['due', '2026-12-01']]);
+});
+
+test('the calendar opens on the note date, or today, and writes only a chosen date', () => {
+  addObsidianDom();
+  assert.equal(dateValue('2026-12-01T10:30'), '2026-12-01');
+  assert.equal(dateValue(42), '');
+  const DateModal = createDateModal(FakeModal), saved = [];
+  const open = current => { const modal = new DateModal({}, 'due', current, date => saved.push(date), sunday); modal.open(); return modal; };
+  const withDate = open('2026-12-01T10:30');
+  const input = withDate.contentEl.querySelector('input[type="date"]');
+  assert.equal(withDate.title, 'Set due');
+  assert.equal(input.value, '2026-12-01');
+  input.value = '2027-01-15';
+  input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+  assert.equal(withDate.closed, true);
+  const empty = open(undefined);
+  const emptyInput = empty.contentEl.querySelector('input');
+  assert.equal(emptyInput.value, '2026-12-20', 'today');
+  emptyInput.value = '';
+  empty.contentEl.querySelector('button.mod-cta').click();
+  assert.deepEqual(saved, ['2027-01-15'], 'an empty input changes nothing');
 });

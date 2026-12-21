@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Date menu: Pick a date… opens a calendar to set any date.
+
 ## 0.1.0
 
 - First release of Bases Board Plus, based on Bases Kanban Toolbox 1.0.2.

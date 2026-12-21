@@ -26,7 +26,7 @@ test('definitions have four groups, two color lists and twenty-nine settings in 
       ['Line spacing', 'Space between the lines of a card. Obsidian uses 8 px.', 'slider', 'cardGap', undefined],
       ['Date colors', 'A date property to color on cards: one color for today and past dates, one for the next few days, with the delay such as in 3 days.', 'text', 'dateProperty', 'due'],
       ['Days ahead', 'How many days ahead a date gets the near date color.', 'number', 'soonDays', '4'],
-      ['Date menu', 'Add Set date to the card menu: today, tomorrow, next Monday, in 1 week or clear. Not for formulas and file dates.', 'toggle', 'dateMenu', undefined],
+      ['Date menu', 'Add Set date to the card menu: today, tomorrow, next Monday, in 1 week, a date from a calendar, or clear. Not for formulas and file dates.', 'toggle', 'dateMenu', undefined],
       ['Late date color', 'The color of today and past dates.', 'color', 'lateColor', undefined],
       ['Near date color', 'The color of the dates in the days ahead.', 'color', 'soonColor', undefined],
       ['Date backgrounds', 'Show late and near dates on a colored background.', 'toggle', 'dateBackgrounds', undefined],
