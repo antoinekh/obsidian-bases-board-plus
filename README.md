@@ -6,6 +6,9 @@ It extends Obsidian's built-in Bases Kanban layout and does not add a separate v
 
 ![A Bases Kanban board with tag filter chips, date colors, tag and card colors, checklist progress, a card limit, stale cards, a collapsed backlog column and a faded done column](img/board.png)
 
+> [!NOTE]
+> The screenshots show every option turned on, so you can see them all. You do not have to do the same: turn on only the options you need.
+
 ## Features
 
 Every feature is set in the plugin settings, and changes apply to open boards right away. A board can change some of them for itself under **Board settings**.
