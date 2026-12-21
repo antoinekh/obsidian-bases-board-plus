@@ -110,6 +110,14 @@ test('a property is hidden whatever the case of its name in the settings', () =>
   assert.deepEqual(rowsFor([entry('a')], ['Name', 'note.Reference'], measurements, undefined, ['reference']).rows[0].hidden, [false, true]);
 });
 
+test('a filtered card takes no space, and the drop slots still count it', () => {
+  const layout = rowsFor(['a', 'b', 'c', 'd'].map(name => entry(name, 'x')), props, measurements, undefined, [], [], item => ['b', 'd'].includes(item.file.path));
+  assert.deepEqual(layout.rows.map(row => [row.top, row.height, row.filtered]), [[0, 136, false], [144, 0, true], [144, 136, false], [288, 0, true]]);
+  assert.equal(layout.height, 280);
+  assert.equal(slotForRows(143, layout.rows), 1, 'right after the visible card');
+  assert.equal(rowsFor([entry('a')], props, measurements, undefined, [], [], () => true).height, 0);
+});
+
 test('the title measurer knows when the title is the last visible line', () => {
   const seen = [];
   rowsFor([entry('a'), entry('b', 'x')], ['Name', 'Reference'], measurements, (item, property, last) => { seen.push(last); return 24; }, REFERENCE);
@@ -355,4 +363,14 @@ test('properties hidden in a column are hidden on every card, with or without a 
   const layout = rowsFor([entry('a', 'linked'), entry('b', '')], props, measurements, undefined, [], ['Reference']);
   assert.deepEqual(layout.rows.map(row => [row.height, row.hidden]), [[88, [false, true, false]], [88, [false, true, false]]]);
   assert.deepEqual(rowsFor([entry('a', 'linked')], props, measurements, undefined, [], ['Name']).rows[0].hidden, [false, false, false], 'the title always shows');
+});
+
+test('filtered cards are not rendered', () => {
+  const h = makeHarness(), options = { ...hideReference(), filtered: item => item.file.path !== 'card-3' };
+  const layout = new CompactLayout(() => options);
+  h.column.viewport = { top: 0, bottom: 300 };
+  layout.install(h.view);
+  h.view.updateVirtualDisplay();
+  assert.deepEqual(h.view.columns[0].items.map(item => item.entry.file.path), ['card-3']);
+  assert.equal(h.view.columns[0].items[0].el.style.top, '0px');
 });

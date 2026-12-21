@@ -13,7 +13,7 @@ function setup(data = null) {
 const items = tab => tab.getSettingDefinitions().flatMap(group => group.items);
 const control = (tab, key) => items(tab).find(item => item.control.key === key).control;
 
-test('definitions have four groups, two color lists and twenty-nine settings in order', () => {
+test('definitions have four groups, two color lists and thirty settings in order', () => {
   const { tab } = setup();
   const groups = tab.getSettingDefinitions();
   assert.deepEqual(groups.map(group => [group.type, group.heading]), [['group', 'Cards'], ['list', 'Tag colors'], ['list', 'Card colors'], ['group', 'Columns'], ['group', 'Card order'], ['group', 'Navigation']]);
@@ -33,6 +33,7 @@ test('definitions have four groups, two color lists and twenty-nine settings in 
       ['Late date background', 'The background of today and past dates. The default is a tint of the late date color.', 'color', 'lateBackground', undefined],
       ['Near date background', 'The background of the dates in the days ahead. The default is a tint of the near date color.', 'color', 'soonBackground', undefined],
       ['Tag filter', 'Show the tags of the cards above the board. Click tags to dim the cards that have none of them.', 'toggle', 'tagFilter', undefined],
+      ['Hide filtered cards', 'Hide the cards without the chosen tags instead of dimming them. Needs compact cards.', 'toggle', 'tagFilterHides', undefined],
       ['Card color property', 'A property whose value colors the whole card, such as priority. Set its colors under Card colors.', 'text', 'colorProperty', 'priority'],
       ['Checklist progress', 'Show how many tasks of the note are done, such as 3/5, at the end of the card title.', 'toggle', 'checklistProgress', undefined],
       ['Stale cards', 'Mark a card whose note has not changed for some days, such as 12 d idle. Not in faded columns.', 'toggle', 'staleCards', undefined],

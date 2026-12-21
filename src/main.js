@@ -110,13 +110,15 @@ export default class BasesBoardPlus extends Plugin {
     return settings;
   }
   layoutOptions(view) {
-    const { features, hideWhenEmpty, dateProperty, fadedColumns, checklistProgress, staleCards, staleDays } = this.boardSettings(view);
+    const { features, hideWhenEmpty, dateProperty, fadedColumns, checklistProgress, staleCards, staleDays, tagFilterHides } = this.boardSettings(view);
     const finished = column => Boolean(column.group) && fadedColumns.includes(groupKey(column.group));
     // A card in a faded column is finished, so its date is no longer a deadline.
     const hiddenIn = column => (dateProperty && finished(column) ? [dateProperty] : []);
     const titleCount = checklistProgress ? entry => checklistCount(this.app.metadataCache.getFileCache(entry.file)).total > 0 : null;
     const isStale = staleCards ? (entry, column) => staleFor(entry.file, staleDays, finished(column), new Date()) !== null : null;
-    return { compactCards: features.compactCards, fitColumns: features.fitColumns, hideWhenEmpty, hiddenIn, titleCount, isStale };
+    const tagFilter = tagFilterHides ? this.tagFilter : null;
+    const filtered = tagFilter ? entry => tagFilter.dims(view, entry.file) : null;
+    return { compactCards: features.compactCards, fitColumns: features.fitColumns, hideWhenEmpty, hiddenIn, titleCount, isStale, filtered };
   }
   // The modules wrap the same prototype methods in a fixed order, and a restore
   // only undoes the outermost wrapper, so they are rebuilt as a group. Other settings are read per event.
@@ -132,7 +134,7 @@ export default class BasesBoardPlus extends Plugin {
     const decorBefore = decorOptions(before), decorAfter = decorOptions(this.settings);
     if (keys.every(key => before.features[key] === f[key]) && before.tagFilter === this.settings.tagFilter) {
       const layoutKey = settings => JSON.stringify([settings.hideWhenEmpty, settings.dateProperty, settings.fadedColumns, settings.checklistProgress,
-        settings.staleCards, settings.staleDays]);
+        settings.staleCards, settings.staleDays, settings.tagFilterHides]);
       if (layoutKey(before) !== layoutKey(this.settings)) this.compact?.refresh();
       if (JSON.stringify(decorBefore) !== JSON.stringify(decorAfter)) this.decor?.refresh();
       return;

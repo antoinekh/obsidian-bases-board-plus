@@ -66,3 +66,15 @@ test('the chips change only with the cards, and a tag that left the board is no 
   assert.equal(bar.hidden, true, 'no tags on the board');
   assert.equal(filter.dims(view, { path: 'c' }), false);
 });
+
+test('when a chosen tag leaves the board, the board is drawn again without its filter', () => {
+  const { view, scrollEl } = board();
+  const filter = new TagFilter(file => caches[file.path]);
+  filter.render(view);
+  scrollEl.previousElementSibling.querySelector('button').click();
+  const passes = view.passes;
+  view.columns = [{ group: { entries: [{ file: { path: 'c' } }] } }];
+  view.data = {};
+  filter.render(view);
+  assert.equal(view.passes, passes + 1);
+});

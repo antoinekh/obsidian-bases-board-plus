@@ -65,6 +65,7 @@ export function normalizeSettings(raw) {
     lateBackground: hexColor(data.lateBackground, DEFAULT_LATE_BACKGROUND),
     soonBackground: hexColor(data.soonBackground, DEFAULT_SOON_BACKGROUND),
     tagFilter: typeof data.tagFilter === 'boolean' ? data.tagFilter : true,
+    tagFilterHides: data.tagFilterHides === true,
     tagColors: stringMap(data.tagColors, color => hexColor(color), tag => tag.trim().replace(/^#/, '')),
     colorProperty: propertyName(data.colorProperty),
     cardColors: stringMap(data.cardColors, color => hexColor(color)),

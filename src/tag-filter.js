@@ -40,8 +40,11 @@ export class TagFilter {
     board.data = view.data; board.colors = this.colors();
     const files = (view.columns || []).flatMap(column => column.group?.entries || []).map(entry => entry.file);
     board.tags = boardTags(files, file => this.tagsOf(file));
-    for (const tag of board.selected) if (!board.tags.includes(tag)) board.selected.delete(tag);
+    const gone = [...board.selected].filter(tag => !board.tags.includes(tag));
+    for (const tag of gone) board.selected.delete(tag);
     this.draw(view, board);
+    // The cards were already laid out with the old choice in this pass.
+    if (gone.length) view.updateVirtualDisplay();
   }
   draw(view, board) {
     const doc = board.bar.ownerDocument;

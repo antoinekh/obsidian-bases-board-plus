@@ -46,7 +46,7 @@ With a property under **Date colors**, right-click a card, or on mobile press an
 
 ### Tag filter
 
-A row of chips between the Bases toolbar and the board shows every tag on the board's cards, the most used first, in their tag colors. Click a chip to dim the cards that do not have that tag; click more chips to keep the cards with any of them bright, and **Clear** to show every card again. Cards stay in place, and nothing is written to the `.base` file or the notes. The choice lasts while the pane is open. The row shows only above Kanban views. Turn off **Tag filter** to remove it.
+A row of chips between the Bases toolbar and the board shows every tag on the board's cards, the most used first, in their tag colors. Click a chip to dim the cards that do not have that tag; click more chips to keep the cards with any of them bright, and **Clear** to show every card again. Turn on **Hide filtered cards** to hide the other cards instead; this needs compact cards, and the count in a column header still counts every card. Nothing is written to the `.base` file or the notes. The choice lasts while the pane is open. The row shows only above Kanban views. Turn off **Tag filter** to remove it.
 
 ![The urgent chip is selected: only the card with the urgent tag stays bright](img/tag-filter.png)
 
@@ -153,6 +153,7 @@ The other settings, such as colors and card spacing, are the same on every board
 | Cards | Late date background | Tint of the late date color |
 | Cards | Near date background | Tint of the near date color |
 | Cards | Tag filter | On |
+| Cards | Hide filtered cards | Off |
 | Cards | Card color property | Empty |
 | Cards | Checklist progress | Off |
 | Cards | Stale cards | Off |

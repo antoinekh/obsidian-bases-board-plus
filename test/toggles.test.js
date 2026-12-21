@@ -556,6 +556,16 @@ test('the date menu writes the key the note already has, whatever its case', asy
   assert.match(file.fm.Due, /^\d{4}-\d{2}-\d{2}$/);
 });
 
+test('the tag filter hides cards in the layout only with its setting', async () => {
+  const f = await fixture();
+  assert.equal(f.plugin.layoutOptions(f.view).filtered, null);
+  await f.plugin.updateSettings(s => { s.tagFilterHides = true; });
+  f.plugin.tagFilter.dims = (view, file) => view === f.view && file === f.files[0];
+  assert.deepEqual(f.group.entries.map(f.plugin.layoutOptions(f.view).filtered), [true, false, false]);
+  await f.plugin.updateSettings(s => { s.tagFilter = false; });
+  assert.equal(f.plugin.layoutOptions(f.view).filtered, null);
+});
+
 test('compact cards know which cards are stale', async () => {
   const f = await fixture({ staleCards: true, staleDays: 5, fadedColumns: ['Done'] });
   const old = { file: { stat: { mtime: Date.now() - 10 * 86400000 } } };

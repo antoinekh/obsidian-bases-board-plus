@@ -26,21 +26,23 @@ function titleStyle(win, line, spaces) {
   return style;
 }
 const named = (names, prop) => names.some(name => sameProperty(prop, name));
+// filtered(entry) is true for a card that takes no space; it keeps its row, so drop slots still match the entries.
 // hideAlways lists properties hidden on every card of the column, whatever their value.
-export function rowsFor(entries, properties, measurements, titleHeightFor, hideWhenEmpty = [], hideAlways = []) {
+export function rowsFor(entries, properties, measurements, titleHeightFor, hideWhenEmpty = [], hideAlways = [], filtered = null) {
   let top = 0;
   const rows = entries.map(entry => {
+    if (filtered?.(entry)) return { entry, top, height: 0, hidden: [], titleHeight: 0, filtered: true };
     const hidden = properties.map((prop, index) => index > 0 && (named(hideAlways, prop) || (named(hideWhenEmpty, prop) && emptyValue(entry, prop))));
     const measured = titleHeightFor?.(entry, properties[0], hidden.slice(1).every(Boolean));
     const titleHeight = Math.max(measurements.titleHeight, Number.isFinite(measured) && measured > 0 ? measured : measurements.titleHeight);
     const height = measurements.cardHeight - hidden.filter(Boolean).length * (measurements.propHeight + measurements.propGap)
       + titleHeight - measurements.titleHeight;
     if (!Number.isFinite(height) || height <= 0) throw new Error('Unsupported compact card geometry.');
-    const row = { entry, top, height, hidden, titleHeight };
+    const row = { entry, top, height, hidden, titleHeight, filtered: false };
     top += height + measurements.cardGap;
     return row;
   });
-  return { rows, height: rows.length ? top - measurements.cardGap : 0 };
+  return { rows, height: Math.max(0, top - measurements.cardGap) };
 }
 export function slotForRows(y, rows) {
   if (!Number.isFinite(y)) throw new Error('Unsupported drop coordinate.');
@@ -181,7 +183,7 @@ export class CompactLayout {
       column.innerEl.style.height = layout.height + 'px';
       const available = column.items.slice(), next = [], elements = [];
       for (const row of layout.rows) {
-        if (row.top > column.viewport.bottom || row.top + row.height < column.viewport.top) continue;
+        if (row.filtered || row.top > column.viewport.bottom || row.top + row.height < column.viewport.top) continue;
         const index = available.findIndex(item => item.entry?.file === row.entry.file);
         const item = index >= 0 ? available.splice(index, 1)[0] : view.unusedItems.pop() || new Card(view);
         item.render(row.entry, view.data.properties, column);
@@ -207,7 +209,7 @@ export class CompactLayout {
   }
   rows(view, column, measurements, titleHeightFor) {
     const options = this.options(view);
-    return rowsFor(column.group.entries, view.data.properties, measurements, titleHeightFor, options.hideWhenEmpty, options.hiddenIn?.(column) ?? []);
+    return rowsFor(column.group.entries, view.data.properties, measurements, titleHeightFor, options.hideWhenEmpty, options.hiddenIn?.(column) ?? [], options.filtered);
   }
   forColumn(column) {
     const layout = this.layouts.get(column);
