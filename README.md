@@ -4,7 +4,7 @@ Improve native Bases Kanban boards: compact cards, manual card order, date, tag 
 
 It extends Obsidian's built-in Bases Kanban layout and does not add a separate view.
 
-![A Bases Kanban board with compact cards, fitted columns, an empty Due property hidden, and a collapsed done column](docs/screenshot.png)
+![A Bases Kanban board with tag filter chips, date colors, tag and card colors, checklist progress, a card limit, stale cards, a collapsed backlog column and a faded done column](img/board.png)
 
 ## Features
 
@@ -40,6 +40,8 @@ With a property under **Date colors**, right-click a card, or on mobile press an
 
 A row of chips between the Bases toolbar and the board shows every tag on the board's cards, the most used first, in their tag colors. Click a chip to dim the cards that do not have that tag; click more chips to keep the cards with any of them bright, and **Clear** to show every card again. Cards stay in place, and nothing is written to the `.base` file or the notes. The choice lasts while the pane is open. The row shows only above Kanban views. Turn off **Tag filter** to remove it.
 
+![The urgent chip is selected: only the card with the urgent tag stays bright](img/tag-filter.png)
+
 ### Card colors
 
 Enter a property under **Card color property**, for example `priority`. **Card colors** has one row per value, such as `high`, with a color picker; click **+** to add a value. A card whose value has a color gets a light tint of it. The card does not have to show the property. For a list property, the first value with a color wins. Case is ignored.
@@ -66,6 +68,8 @@ Links inside a card and Cmd/Ctrl/Shift/Alt-clicks keep Obsidian's behaviour with
 ### Card popup
 
 With **Popup over the board**, clicking or tapping a card opens its note in a popup over the board instead of replacing the board in its tab. The popup shows the note's title, its editable properties and the live editor. Your edits save as usual, and any pending change is written when the popup closes. On mobile the note opens without the keyboard; tap its text to edit. **Open note** opens it in the board's tab like the native click, and Back returns you to the board. Following a link to a note also closes the popup; web links leave it open. With Vim key bindings on, Esc first returns the editor to normal mode; press it again to close the popup.
+
+![A note open in a popup over the board, with its properties and text](img/card-popup.png)
 
 ### Move to column
 
