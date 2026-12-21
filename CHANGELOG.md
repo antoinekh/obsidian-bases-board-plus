@@ -7,6 +7,7 @@
 - Tag filter chips have the same text and background colors as the tags on the cards.
 - The default date backgrounds are a tint of the date color, so they fit light and dark themes.
 - Checklist progress counts only `[x]` as done, and leaves out cancelled `[-]` tasks.
+- Column dates, date colors and Hide when empty find a property whatever the case of its name.
 
 ## 0.1.0
 

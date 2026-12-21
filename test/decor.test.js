@@ -196,6 +196,12 @@ test('in a faded column, the date the column writes is marked as the finish date
   assert.deepEqual(finish(), [false, false, false, false]);
 });
 
+test('the date property matches whatever its case', () => {
+  const { view, card } = cardBoard(dueOptions({ dateProperty: 'Due' }));
+  view.updateVirtualDisplay();
+  assert.equal(card.props[1].el.classList.contains('bkt-date-soon'), true);
+});
+
 test('a card idle for the idle days shows its age, except in faded columns', () => {
   let options = { dateProperty: '', staleDays: 14, fadedColumns: ['done'] };
   const { view, card, entry, done, todo } = cardBoard(() => dueOptions(options)());

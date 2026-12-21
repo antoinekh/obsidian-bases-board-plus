@@ -106,6 +106,10 @@ test('empty Reference detection accepts all native empty value shapes', () => {
   assert.equal(nonempty.rows[0].height, 136);
 });
 
+test('a property is hidden whatever the case of its name in the settings', () => {
+  assert.deepEqual(rowsFor([entry('a')], ['Name', 'note.Reference'], measurements, undefined, ['reference']).rows[0].hidden, [false, true]);
+});
+
 test('compact eligibility excludes pending and cross-column moves', () => {
   const group = { entries: [{ file: { path: 'a' } }] }, moving = group.entries[0];
   const view = { data: { properties: ['Name', 'Reference'] }, cardDrag: { entry: moving, col: { group } } };

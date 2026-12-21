@@ -1,5 +1,6 @@
 import { patchMethod } from './patch.js';
 import { PROGRESS_SPACE } from './checklist.js';
+import { sameProperty } from './properties.js';
 
 function emptyValue(entry, prop) {
   const value = entry.getValue(prop);
@@ -18,7 +19,7 @@ function titleStyle(win, line, counts) {
   line.classList.toggle(PROGRESS_SPACE, had);
   return style;
 }
-const named = (names, prop) => names.some(name => prop === name || prop === 'note.' + name);
+const named = (names, prop) => names.some(name => sameProperty(prop, name));
 // hideAlways lists properties hidden on every card of the column, whatever their value.
 export function rowsFor(entries, properties, measurements, titleHeightFor, hideWhenEmpty = [], hideAlways = []) {
   let top = 0;

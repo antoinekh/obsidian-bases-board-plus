@@ -20,7 +20,7 @@ Every feature is set in the plugin settings, and changes apply to open boards ri
 
 Each card is only as tall as the properties it actually shows, with the normal gap between cards. Long titles wrap onto as many lines as they need instead of being cut off, and the card grows to fit. Title heights are measured with the board's own font and column width. Scrolling, embedded Bases and drop markers follow the compact rows. Covers and other properties keep their space.
 
-You can list properties under **Hide when empty**, for example `Reference, Due`. On a card where one of them has no value, it is hidden and the card gets shorter.
+You can list properties under **Hide when empty**, for example `Reference, Due`. Case is ignored. On a card where one of them has no value, it is hidden and the card gets shorter.
 
 ### Card spacing
 

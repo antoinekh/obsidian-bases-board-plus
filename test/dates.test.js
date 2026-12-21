@@ -19,6 +19,15 @@ test('a card leaving a column loses its date, and other moves keep it', () => {
   assert.deepEqual(shared, { done: '2026-01-02' }, 'a column with the same property keeps the date');
 });
 
+test('the date goes to the key the note already has, whatever its case', () => {
+  assert.deepEqual(stamped({ Done: '' }, 'todo', 'done'), { Done: '2026-12-20' });
+  assert.deepEqual(stamped({ Done: '2026-01-02' }, 'todo', 'done'), { Done: '2026-01-02' });
+  assert.deepEqual(stamped({ Done: '2026-01-02' }, 'done', 'todo'), {});
+  const shared = { done: '2026-01-02' };
+  stampDates(shared, { done: 'done', archive: 'Done' }, 'done', 'archive', '2026-12-20');
+  assert.deepEqual(shared, { done: '2026-01-02' });
+});
+
 test('the source column is the one that holds the card', () => {
   const file = {};
   const view = { columns: [{ group: { key: 'todo', entries: [] } }, { group: { key: 'done', entries: [{ file }] } }] };

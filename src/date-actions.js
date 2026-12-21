@@ -1,3 +1,5 @@
+import { writableProperty } from './properties.js';
+
 const pad = number => String(number).padStart(2, '0');
 // Obsidian stores a date property as YYYY-MM-DD, in local time.
 export const isoDate = date => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
@@ -7,15 +9,8 @@ export function dateChoices(now) {
   const toMonday = (8 - now.getDay()) % 7 || 7;
   return [['Today', 0], ['Tomorrow', 1], ['Next Monday', toMonday], ['In 1 week', 7]].map(([title, days]) => ({ title, date: isoDate(plusDays(now, days)) }));
 }
-// Obsidian matches property names whatever their case, so a note that writes Due keeps its key.
-export function propertyKey(front, property) {
-  const lower = property.toLowerCase();
-  return Object.keys(front || {}).find(key => key.toLowerCase() === lower) ?? property;
-}
 // A date property can hold a time too, and the date input takes only the day.
 export const dateValue = value => (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}/.test(value) ? value.slice(0, 10) : '');
-// Formulas and file properties are computed, so the card menu cannot set them.
-export const writableProperty = name => Boolean(name) && !/^(file|formula)\./.test(name);
 export function addDateItems(menu, file, property, current, write, now = new Date(), pick = null) {
   if (!writableProperty(property) || file?.extension !== 'md') return false;
   const choices = dateChoices(now).map(choice => ({ title: choice.title, run: () => write(property, choice.date) }));

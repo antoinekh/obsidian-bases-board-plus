@@ -6,6 +6,7 @@ import { colorTags } from './tags.js';
 import { colorCard, valueColor } from './card-color.js';
 import { checklistCount, markProgress } from './checklist.js';
 import { DIMMED } from './tag-filter.js';
+import { sameProperty } from './properties.js';
 import { idleDays, markStale } from './stale.js';
 
 const FADED = 'bkt-faded';
@@ -103,8 +104,8 @@ export class BoardDecor {
     const idle = staleDays && !finished && Number.isFinite(mtime) ? idleDays(mtime, this.now()) : null;
     if (card.el) markStale(card.el, idle !== null && idle >= staleDays ? idle : null);
     for (const prop of card.props) {
-      prop.el.classList.toggle(FINISH_DATE, Boolean(finishDate) && (prop.prop === finishDate || prop.prop === 'note.' + finishDate));
-      const dated = dateProperty && !finished && (prop.prop === dateProperty || prop.prop === 'note.' + dateProperty);
+      prop.el.classList.toggle(FINISH_DATE, Boolean(finishDate) && sameProperty(prop.prop, finishDate));
+      const dated = dateProperty && !finished && sameProperty(prop.prop, dateProperty);
       const date = dated ? dateOf(valueOf(card.entry, prop.prop)) : null;
       markDate(prop, date ? daysUntil(date, this.now()) : null, soonDays);
       if (prop.lineEl) colorTags(prop.lineEl, tagColors);

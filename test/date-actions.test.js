@@ -1,6 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { addDateItems, createDateModal, dateChoices, dateValue, isoDate, propertyKey, writableProperty } from '../src/date-actions.js';
+import { addDateItems, createDateModal, dateChoices, dateValue, isoDate } from '../src/date-actions.js';
+import { writableProperty } from '../src/properties.js';
 import { addObsidianDom, FakeModal } from './dom.js';
 
 function fakeMenu(withSubmenus = true) {
@@ -45,12 +46,6 @@ test('computed properties and other files get no date items', () => {
   for (const property of ['formula.deadline', 'file.mtime', '']) assert.equal(writableProperty(property), false, property);
   assert.equal(addDateItems(fakeMenu(), file, 'formula.deadline', undefined, () => {}), false);
   assert.equal(addDateItems(fakeMenu(), { extension: 'canvas' }, 'due', undefined, () => {}), false);
-});
-
-test('the note keeps the case of its property key', () => {
-  assert.equal(propertyKey({ Due: '2026-12-01', done: '' }, 'due'), 'Due');
-  assert.equal(propertyKey({ done: '' }, 'due'), 'due', 'a new key uses the setting');
-  assert.equal(propertyKey(undefined, 'due'), 'due');
 });
 
 test('Pick a date comes before Clear and gets the property and its current value', () => {

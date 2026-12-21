@@ -1,6 +1,7 @@
 import { moment } from 'obsidian';
 import { groupKey } from './collapse.js';
 import { patchMethod } from './patch.js';
+import { propertyKey, sameProperty } from './properties.js';
 
 const empty = value => value == null || value === '';
 
@@ -8,8 +9,9 @@ const empty = value => value == null || value === '';
 // unless one is there; leaving it clears the date unless the new column uses the same property.
 export function stampDates(front, rules, from, to, today) {
   for (const [column, property] of Object.entries(rules)) {
-    if (column === to) { if (empty(front[property])) front[property] = today; }
-    else if (column === from && rules[to] !== property) delete front[property];
+    const key = propertyKey(front, property);
+    if (column === to) { if (empty(front[key])) front[key] = today; }
+    else if (column === from && !sameProperty(rules[to] ?? '', property)) delete front[key];
   }
 }
 export function sourceColumn(view, file) {
