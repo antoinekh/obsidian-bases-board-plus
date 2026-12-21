@@ -1,4 +1,4 @@
-import { cleanLimits, formatPairs, formatPropertyList, normalizeSettings, parseNameList, parsePairs, parsePropertyList } from './settings.js';
+import { cleanLimits, formatMenuProperties, formatPairs, formatPropertyList, normalizeSettings, parseMenuProperties, parseNameList, parsePairs, parsePropertyList } from './settings.js';
 
 // The view's block in the .base file, so the settings follow the board through renames, copies and sync.
 export const BOARD_KEY = 'boardPlus';
@@ -10,6 +10,7 @@ export const BOARD_FIELDS = [
   { key: 'fadedColumns', name: 'Faded columns', desc: 'Columns whose cards are faded.', format: formatPropertyList, parse: parseNameList },
   { key: 'colorProperty', name: 'Card color property', desc: 'The property whose value colors the card.', format: text, parse: text },
   { key: 'hideWhenEmpty', name: 'Hide when empty', desc: 'Properties to hide on a card when they have no value.', format: formatPropertyList, parse: parsePropertyList },
+  { key: 'menuProperties', name: 'Property menu', desc: 'Properties to set from the card menu, such as priority: low | high.', format: formatMenuProperties, parse: parseMenuProperties },
 ];
 const plain = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 // Only the keys a board sets replace the global settings, after the same checks.

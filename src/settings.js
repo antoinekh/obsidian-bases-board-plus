@@ -22,6 +22,10 @@ const spacing = (value, fallback) => (Number.isInteger(value) && value >= 0 && v
 const nameList = items => [...new Set(items.filter(item => typeof item === 'string').map(item => item.trim()).filter(Boolean))];
 const propertyList = items => [...new Set(items.filter(item => typeof item === 'string').map(propertyName).filter(Boolean))];
 
+// Each property of the card menu with the choices it offers first; an empty list offers only the values on the board.
+const menuChoices = value => (plain(value)
+  ? Object.fromEntries(Object.entries(value).map(([name, choices]) => [propertyName(name), nameList((Array.isArray(choices) ? choices : []).map(item => (typeof item === 'number' ? String(item) : item)))]).filter(([name]) => name))
+  : {});
 // Column limits of one board: whole numbers above 0.
 export const cleanLimits = value => (plain(value) ? Object.fromEntries(Object.entries(value).filter(([, limit]) => Number.isInteger(limit) && limit > 0)) : {});
 
@@ -66,6 +70,7 @@ export function normalizeSettings(raw) {
     soonBackground: hexColor(data.soonBackground, DEFAULT_SOON_BACKGROUND),
     tagFilter: typeof data.tagFilter === 'boolean' ? data.tagFilter : true,
     tagFilterHides: data.tagFilterHides === true,
+    menuProperties: menuChoices(data.menuProperties),
     tagColors: stringMap(data.tagColors, color => hexColor(color), tag => tag.trim().replace(/^#/, '')),
     colorProperty: propertyName(data.colorProperty),
     cardColors: stringMap(data.cardColors, color => hexColor(color)),
@@ -94,3 +99,13 @@ export function parsePairs(text) {
   return pairs;
 }
 export function formatPairs(pairs) { return Object.entries(pairs).map(([key, value]) => key + ': ' + value).join(', '); }
+// "property: choice | choice" entries; the choices are optional.
+export function parseMenuProperties(text) {
+  return menuChoices(Object.fromEntries(String(text ?? '').split(',').map(part => {
+    const [name, ...choices] = part.split(':');
+    return [name, choices.join(':').split('|')];
+  })));
+}
+export function formatMenuProperties(properties) {
+  return Object.entries(properties).map(([name, choices]) => (choices.length ? name + ': ' + choices.join(' | ') : name)).join(', ');
+}

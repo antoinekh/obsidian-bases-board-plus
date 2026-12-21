@@ -556,6 +556,17 @@ test('the date menu writes the key the note already has, whatever its case', asy
   assert.match(file.fm.Due, /^\d{4}-\d{2}-\d{2}$/);
 });
 
+test('the property menu sets a value found on the board, but never the grouping property', async () => {
+  const f = await wired({ menuProperties: { priority: ['urgent'], Status: [] }, colorProperty: 'priority', cardColors: { high: '#ff0000' } });
+  f.files[1].fm.Priority = 'low';
+  const titles = f.openMenu().items.map(item => item.title);
+  assert.deepEqual(titles.slice(1), ['Set priority: urgent', 'Set priority: high', 'Set priority: low']);
+  f.openMenu().items.find(item => item.title === 'Set priority: low').click();
+  await settle();
+  assert.equal(f.files[0].fm.priority, 'low');
+  assert.ok(f.openMenu().items.some(item => item.title === 'Set priority: Clear'));
+});
+
 test('the tag filter hides cards in the layout only with its setting', async () => {
   const f = await fixture();
   assert.equal(f.plugin.layoutOptions(f.view).filtered, null);

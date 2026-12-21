@@ -1,3 +1,4 @@
+import { addChoices } from './menu.js';
 import { writableProperty } from './properties.js';
 
 const pad = number => String(number).padStart(2, '0');
@@ -17,18 +18,7 @@ export function addDateItems(menu, file, property, current, write, now = new Dat
   if (pick) choices.push({ title: 'Pick a date…', run: () => pick(property, current) });
   const hasValue = current !== undefined && current !== null && current !== '';
   if (hasValue) choices.push({ title: 'Clear', run: () => write(property, null) });
-  const title = 'Set ' + property;
-  let submenu = null;
-  menu.addItem(item => {
-    item.setTitle(title).setIcon('lucide-calendar').setSection('action');
-    submenu = typeof item.setSubmenu === 'function' ? item.setSubmenu() : null;
-    if (submenu) for (const choice of choices) submenu.addItem(sub => sub.setTitle(choice.title).onClick(choice.run));
-    else item.setTitle(title + ': ' + choices[0].title).onClick(choices[0].run);
-  });
-  // Menus without submenus get one entry per choice instead.
-  if (!submenu) for (const choice of choices.slice(1)) {
-    menu.addItem(item => item.setTitle(title + ': ' + choice.title).setIcon('lucide-calendar').setSection('action').onClick(choice.run));
-  }
+  addChoices(menu, 'Set ' + property, 'lucide-calendar', choices);
   return true;
 }
 // A date input opens the system calendar, the same picker as Obsidian's date properties.

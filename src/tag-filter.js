@@ -1,4 +1,5 @@
 import { getAllTags } from 'obsidian';
+import { boardFiles } from './move.js';
 import { setTagColor, tagColor } from './tags.js';
 
 const BAR = 'bkt-tag-filter';
@@ -38,8 +39,7 @@ export class TagFilter {
     // Passes also run on scroll, so the chips are built again only when the cards or the colors change.
     if (board.data === view.data && board.colors === this.colors()) return;
     board.data = view.data; board.colors = this.colors();
-    const files = (view.columns || []).flatMap(column => column.group?.entries || []).map(entry => entry.file);
-    board.tags = boardTags(files, file => this.tagsOf(file));
+    board.tags = boardTags(boardFiles(view), file => this.tagsOf(file));
     const gone = [...board.selected].filter(tag => !board.tags.includes(tag));
     for (const tag of gone) board.selected.delete(tag);
     this.draw(view, board);

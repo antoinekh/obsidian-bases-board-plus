@@ -10,9 +10,10 @@ import { TagFilter } from './tag-filter.js';
 import { applyBoardStyle, boardStyle } from './board-style.js';
 import { checklistCount } from './checklist.js';
 import { addLimitItem, boardLimits, columnFromMenu, createLimitModal, limitFor, withLimit } from './limits.js';
-import { cardContext, addMoveItems, columnLabel } from './move.js';
+import { cardContext, addMoveItems, boardFiles, columnLabel } from './move.js';
 import { addDateItems, createDateModal, isoDate } from './date-actions.js';
-import { propertyKey } from './properties.js';
+import { propertyKey, sameProperty, setProperty } from './properties.js';
+import { addPropertyItems } from './property-menu.js';
 import { staleFor } from './stale.js';
 import { cardTarget, peekTarget, createCardModal } from './peek.js';
 import { openCard } from './open.js';
@@ -70,6 +71,7 @@ export default class BasesBoardPlus extends Plugin {
         if (typeof view.showError === 'function') view.showError(error, moved); else new Notice('Card not moved: ' + error.message, 8000);
       });
       if (this.settings.dateMenu) this.addDateMenu(menu, file, this.boardSettings(context.view).dateProperty);
+      this.addPropertyMenus(menu, file, context.view);
     }));
     const registration = this.app.internalPlugins.plugins.bases?.instance?.registrations?.kanban;
     if (registration?.factory) {
@@ -209,15 +211,22 @@ export default class BasesBoardPlus extends Plugin {
     this.cardModal = new this.CardModal(this.app, context.entry.file, modal => { if (this.cardModal === modal) this.cardModal = null; });
     this.cardModal.open();
   }
+  editNote(file, change, label) {
+    this.app.fileManager.processFrontMatter(file, change).catch(error => new Notice(label + ' not changed: ' + error.message, 8000));
+  }
+  addPropertyMenus(menu, file, view) {
+    const { menuProperties, colorProperty, cardColors } = this.boardSettings(view);
+    const front = card => this.app.metadataCache.getFileCache(card)?.frontmatter;
+    for (const [property, choices] of Object.entries(menuProperties)) {
+      // Move to column changes the grouping property, together with its column dates.
+      if (sameProperty(view.config?.groupBy?.property ?? '', property)) continue;
+      const extra = colorProperty && sameProperty(colorProperty, property) ? Object.keys(cardColors) : [];
+      addPropertyItems(menu, file, property, { fronts: boardFiles(view).map(front), current: front(file), choices, extra }, change => this.editNote(file, change, property));
+    }
+  }
   addDateMenu(menu, file, property) {
     const front = this.app.metadataCache.getFileCache(file)?.frontmatter;
-    const write = (name, value) => {
-      this.app.fileManager.processFrontMatter(file, data => {
-        const key = propertyKey(data, name);
-        if (value) data[key] = value; else delete data[key];
-      })
-        .catch(error => new Notice('Date not changed: ' + error.message, 8000));
-    };
+    const write = (name, value) => this.editNote(file, data => setProperty(data, name, value), 'Date');
     addDateItems(menu, file, property, front?.[propertyKey(front, property)], write, new Date(),
       (name, current) => new this.DateModal(this.app, name, current, date => write(name, date)).open());
   }

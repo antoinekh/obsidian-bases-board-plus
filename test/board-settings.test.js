@@ -15,9 +15,9 @@ test('a board replaces only the settings it sets, after the same checks', () => 
 });
 
 test('texts round trip, and an empty field is not stored', () => {
-  const raw = { dateProperty: 'deadline', soonDays: 2, columnDates: { done: 'done' }, fadedColumns: ['done', 'archive'], hideWhenEmpty: ['due'] };
+  const raw = { dateProperty: 'deadline', soonDays: 2, columnDates: { done: 'done' }, fadedColumns: ['done', 'archive'], hideWhenEmpty: ['due'], menuProperties: { priority: ['low', 'high'] } };
   const texts = boardTexts(raw);
-  assert.deepEqual(texts, { dateProperty: 'deadline', soonDays: '2', columnDates: 'done: done', fadedColumns: 'done, archive', colorProperty: '', hideWhenEmpty: 'due' });
+  assert.deepEqual(texts, { dateProperty: 'deadline', soonDays: '2', columnDates: 'done: done', fadedColumns: 'done, archive', colorProperty: '', hideWhenEmpty: 'due', menuProperties: 'priority: low | high' });
   assert.deepEqual(boardFromTexts(texts), raw);
   assert.deepEqual(boardFromTexts({ dateProperty: '  ', soonDays: 'soon' }), {});
 });

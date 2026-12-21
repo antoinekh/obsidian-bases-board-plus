@@ -1,10 +1,10 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { FEATURE_KEYS, DEFAULT_SETTINGS, normalizeSettings, parsePropertyList, formatPropertyList, parseNameList, parsePairs, formatPairs } from '../src/settings.js';
+import { FEATURE_KEYS, DEFAULT_SETTINGS, normalizeSettings, parsePropertyList, formatPropertyList, parseNameList, parsePairs, formatPairs, formatMenuProperties, parseMenuProperties } from '../src/settings.js';
 
 const defaults = () => ({
   features: { compactCards: true, fitColumns: true, manualOrder: true, moveToColumn: true, collapsibleColumns: true, scrollRestore: true },
-  cardClick: 'popup', orderProperty: 'Position', autoSort: true, hideLabels: false, cardPadding: 8, cardGap: 8, hideWhenEmpty: [], columnDates: {}, fadedColumns: [], columnLimits: false, limits: {}, dateProperty: '', dateMenu: true, soonDays: 4, lateColor: '#e93147', soonColor: '#ec7500', dateBackgrounds: false, lateBackground: '#fde2e4', soonBackground: '#fdebd3', tagFilter: true, tagFilterHides: false, tagColors: {}, colorProperty: '', cardColors: {}, checklistProgress: false, staleCards: false, staleDays: 14, collapsed: {},
+  cardClick: 'popup', orderProperty: 'Position', autoSort: true, hideLabels: false, cardPadding: 8, cardGap: 8, hideWhenEmpty: [], columnDates: {}, fadedColumns: [], columnLimits: false, limits: {}, dateProperty: '', dateMenu: true, soonDays: 4, lateColor: '#e93147', soonColor: '#ec7500', dateBackgrounds: false, lateBackground: '#fde2e4', soonBackground: '#fdebd3', tagFilter: true, tagFilterHides: false, menuProperties: {}, tagColors: {}, colorProperty: '', cardColors: {}, checklistProgress: false, staleCards: false, staleDays: 14, collapsed: {},
 });
 
 test('missing or empty data gets the documented defaults', () => {
@@ -136,4 +136,12 @@ test('date backgrounds are off by default and keep #rrggbb colors', () => {
 
 test('stale cards are off by default, after 14 idle days', () => {
   assert.deepEqual([normalizeSettings({ staleCards: true, staleDays: 3 }).staleDays, normalizeSettings({ staleDays: 0 }).staleDays, normalizeSettings({ staleDays: 2.5 }).staleDays], [3, 14, 14]);
+});
+
+test('the property menu keeps the choices of each property, and its text round trips', () => {
+  const text = 'priority: low | medium | high, tags';
+  assert.deepEqual(parseMenuProperties(' note.priority : low | medium|high | low, tags ,'), { priority: ['low', 'medium', 'high'], tags: [] });
+  assert.equal(formatMenuProperties(parseMenuProperties(text)), text);
+  assert.deepEqual(normalizeSettings({ menuProperties: { size: [1, 2, null], tags: 'x' } }).menuProperties, { size: ['1', '2'], tags: [] });
+  assert.deepEqual(normalizeSettings({ menuProperties: ['priority'] }).menuProperties, {});
 });

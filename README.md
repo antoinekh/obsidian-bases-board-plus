@@ -40,6 +40,10 @@ With a property under **Date colors**, right-click a card, or on mobile press an
 
 ![The card menu with Set due open: Today, Tomorrow, Next Monday, In 1 week and Clear](img/date-menu.png)
 
+### Property menu
+
+List properties under **Property menu**, each with the choices to offer, for example `priority: low | medium | high, tags`, then right-click a card, or on mobile press and hold it, and choose **Set priority** to give it a value. Your choices come first, in your order, and then the other values that the board's cards already have. The choices are optional. The current value has a check mark, and **Clear** removes the property. For the **Card color property**, the values under **Card colors** are offered too. When a property holds lists, a click adds the value to the list or takes it out. The property that groups the board gets no item: use **Move to column**. Formulas and file properties cannot be set.
+
 ### Tag colors
 
 **Tag colors** has one row per tag, with a color picker. Click **+** to add a tag, such as `urgent` or `who/`, and the delete button of a row to remove it. A tag on a card gets its color as text, with a light background. A tag that ends with `/` colors every tag under it, such as `#who/ana`. An exact tag wins over a prefix, and a longer prefix over a shorter one. Case is ignored.
@@ -119,7 +123,7 @@ Open a card in the board's tab and go Back, and you return to the same horizonta
 
 ### Board settings
 
-Right-click a column header and choose **Board settings** to give one board its own **Date colors** property, **Days ahead**, **Column dates**, **Faded columns**, **Card color property** and **Hide when empty**. An empty field uses the global setting, shown in grey. The values are saved under the view in the board's `.base` file, so they follow renames, copies and sync, and you can also edit them there:
+Right-click a column header and choose **Board settings** to give one board its own **Date colors** property, **Days ahead**, **Column dates**, **Faded columns**, **Card color property**, **Hide when empty** and **Property menu**. An empty field uses the global setting, shown in grey. The values are saved under the view in the board's `.base` file, so they follow renames, copies and sync, and you can also edit them there:
 
 ```yaml
 views:
@@ -160,6 +164,7 @@ The other settings, such as colors and card spacing, are the same on every board
 | Cards | Idle days | 14 |
 | Cards | Card click | Popup over the board |
 | Cards | Move to column | On |
+| Cards | Property menu | Empty |
 | Tag colors | One row per tag | None |
 | Card colors | One row per value | None |
 | Columns | Fit columns to cards | On |
@@ -188,7 +193,7 @@ Manually: download `main.js`, `manifest.json` and `styles.css` from the [latest 
 
 ## Privacy
 
-No network requests and no background note scans. Notes and files are written only by actions you take. Reordering writes the order property, and with automatic sorting also the board's sort in its `.base` file. Move to column uses Obsidian's own move, which changes the grouping property or moves the file. Column dates add or remove a date property in the same write as a move. The date menu writes the date property of the card's note. Board settings and card limits are written to the board's `.base` file. Edits in the card popup save to the note like any editor.
+No network requests and no background note scans. Notes and files are written only by actions you take. Reordering writes the order property, and with automatic sorting also the board's sort in its `.base` file. Move to column uses Obsidian's own move, which changes the grouping property or moves the file. Column dates add or remove a date property in the same write as a move. The date menu and the property menu write the chosen property of the card's note. Board settings and card limits are written to the board's `.base` file. Edits in the card popup save to the note like any editor.
 
 ## Development
 

@@ -5,6 +5,7 @@
 - Obsidian hotkeys, such as Ctrl+L to toggle a checkbox or Ctrl+B for bold, work in the card popup.
 - The checklist count on a card title is 12 px, like the other small card texts, and is in line with the first line of the title.
 - Tag filter chips have the same text and background colors as the tags on the cards.
+- Property menu: set a property such as priority from the card menu, with your own choices, such as `priority: low | medium | high`, and the values already on the board.
 - Hide filtered cards: the tag filter can hide the other cards instead of dimming them.
 - Card limits are saved in the board's `.base` file and stay when the view is renamed; older limits move there with the next limit change.
 - The default date backgrounds are a tint of the date color, so they fit light and dark themes.

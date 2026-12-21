@@ -13,7 +13,7 @@ function setup(data = null) {
 const items = tab => tab.getSettingDefinitions().flatMap(group => group.items);
 const control = (tab, key) => items(tab).find(item => item.control.key === key).control;
 
-test('definitions have four groups, two color lists and thirty settings in order', () => {
+test('definitions have four groups, two color lists and thirty-one settings in order', () => {
   const { tab } = setup();
   const groups = tab.getSettingDefinitions();
   assert.deepEqual(groups.map(group => [group.type, group.heading]), [['group', 'Cards'], ['list', 'Tag colors'], ['list', 'Card colors'], ['group', 'Columns'], ['group', 'Card order'], ['group', 'Navigation']]);
@@ -40,6 +40,7 @@ test('definitions have four groups, two color lists and thirty settings in order
       ['Idle days', 'How many days without a change make a card stale.', 'number', 'staleDays', '14'],
       ['Card click', 'Where a click or tap on a card opens its note.', 'dropdown', 'cardClick', undefined],
       ['Move to column', 'Add a Move to column item to the card menu.', 'toggle', 'features.moveToColumn', undefined],
+      ['Property menu', 'Comma-separated properties to set from the card menu, with the choices to offer first. The menu adds the values on the board.', 'text', 'menuProperties', 'priority: low | medium | high'],
     ],
     [],
     [],
@@ -119,6 +120,9 @@ test('text controls store parsed values and reject an empty order property', asy
   const { tab, plugin } = setup();
   await tab.setControlValue('hideWhenEmpty', 'Reference, Due');
   assert.deepEqual(plugin.settings.hideWhenEmpty, ['Reference', 'Due']);
+  await tab.setControlValue('menuProperties', 'priority: low | high');
+  assert.deepEqual(plugin.settings.menuProperties, { priority: ['low', 'high'] });
+  assert.equal(tab.getControlValue('menuProperties'), 'priority: low | high');
   await tab.setControlValue('columnDates', 'done: note.done');
   assert.deepEqual(plugin.settings.columnDates, { done: 'done' });
   assert.equal(tab.getControlValue('columnDates'), 'done: done');

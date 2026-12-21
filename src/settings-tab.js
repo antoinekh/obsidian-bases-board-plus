@@ -1,5 +1,5 @@
 import { Modal, PluginSettingTab } from 'obsidian';
-import { CardClick, MAX_SPACING, formatPairs, formatPropertyList, parseNameList, parsePairs, parsePropertyList } from './settings.js';
+import { CardClick, MAX_SPACING, formatMenuProperties, formatPairs, formatPropertyList, parseMenuProperties, parseNameList, parsePairs, parsePropertyList } from './settings.js';
 import { createColorModal } from './color-modal.js';
 
 const pixels = value => `${value} px`;
@@ -56,6 +56,8 @@ export class ToolboxSettingTab extends PluginSettingTab {
         { name: 'Card click', desc: 'Where a click or tap on a card opens its note.', control: { type: 'dropdown', key: 'cardClick', options: {
           [CardClick.POPUP]: 'Popup over the board', [CardClick.RIGHT]: 'Pane on the right', [CardClick.TAB]: 'New tab', [CardClick.NATIVE]: 'Obsidian default' } } },
         { name: 'Move to column', desc: 'Add a Move to column item to the card menu.', control: { type: 'toggle', key: 'features.moveToColumn' } },
+        { name: 'Property menu', desc: 'Comma-separated properties to set from the card menu, with the choices to offer first. The menu adds the values on the board.',
+          control: { type: 'text', key: 'menuProperties', placeholder: 'priority: low | medium | high' } },
       ] },
       this.colorList('tagColors', 'Tag colors', 'No tag colors. A tag that ends with / colors every tag under it.', name => '#' + name, 'Add tag color', 'urgent or who/'),
       this.colorList('cardColors', 'Card colors', 'No card colors. Add a value of the card color property.', name => name, 'Add card color', 'high'),
@@ -84,6 +86,7 @@ export class ToolboxSettingTab extends PluginSettingTab {
     const s = this.plugin.settings;
     if (key.startsWith('features.')) return s.features[key.slice(9)];
     if (key === 'hideWhenEmpty' || key === 'fadedColumns') return formatPropertyList(s[key]);
+    if (key === 'menuProperties') return formatMenuProperties(s.menuProperties);
     if (key === 'columnDates') return formatPairs(s.columnDates);
     const color = colorKey(key);
     if (color) return s[color[0]][color[1]];
@@ -93,6 +96,7 @@ export class ToolboxSettingTab extends PluginSettingTab {
     await this.plugin.updateSettings(s => {
       if (key.startsWith('features.')) s.features[key.slice(9)] = value;
       else if (key === 'hideWhenEmpty') s.hideWhenEmpty = parsePropertyList(value);
+      else if (key === 'menuProperties') s.menuProperties = parseMenuProperties(value);
       else if (key === 'columnDates') s.columnDates = parsePairs(value);
       else if (colorKey(key)) { const [list, name] = colorKey(key); s[list][name] = value; }
       else if (key === 'fadedColumns') s.fadedColumns = parseNameList(value);
