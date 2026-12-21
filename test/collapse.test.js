@@ -167,3 +167,12 @@ test('closed boards release their header listeners on refresh', () => {
   assert.equal(view.columns[0].headerEl.handlers.click.length, 1, 'a reconnected board gets its listener back');
   collapse.destroy();
 });
+
+test('a deleted Base file, or its folder, drops its entries', () => {
+  const data = () => ({ 'x/a.base\u0000V': ['done'], 'x/a.base2\u0000V': ['done'], 'y.base\u0000V': ['done'] });
+  const store = new CollapsedStore(data());
+  store.forget('x/a.base');
+  assert.deepEqual(Object.keys(store.data), ['x/a.base2\u0000V', 'y.base\u0000V']);
+  store.forget('x');
+  assert.deepEqual(Object.keys(store.data), ['y.base\u0000V']);
+});

@@ -23,6 +23,12 @@ export function renameKeys(data, oldPath, newPath) {
   }
   return changed;
 }
+// A deleted folder takes the Bases inside it along.
+export function dropKeys(data, path) {
+  const gone = Object.keys(data).filter(key => key.startsWith(path + '\u0000') || key.startsWith(path + '/'));
+  for (const key of gone) delete data[key];
+  return gone.length > 0;
+}
 // Inline offsets of each column, left to right, given which ones are collapsed.
 export function columnOffsets(collapsed, start, width, gap) {
   let offset = start;
@@ -53,6 +59,9 @@ export class CollapsedStore {
   }
   rename(oldPath, newPath) {
     if (renameKeys(this.data, oldPath, newPath)) this.save(this.data);
+  }
+  forget(path) {
+    if (dropKeys(this.data, path)) this.save(this.data);
   }
 }
 

@@ -10,6 +10,7 @@
 - Column dates, date colors and Hide when empty find a property whatever the case of its name.
 - The idle time of a stale card no longer covers the end of its last line.
 - Date colors and idle times are updated when the day changes.
+- A deleted Base file no longer leaves its collapsed columns and card limits in the plugin's data.
 
 ## 0.1.0
 

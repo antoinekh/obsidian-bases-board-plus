@@ -103,7 +103,7 @@ Each column ends just below its last card instead of filling the whole board hei
 
 ### Collapsible columns
 
-Each column header gets a chevron. Click it to collapse the column into a narrow strip showing its name and card count, and click the strip to expand it again. Collapsed state is saved per Base file and view in the plugin's data, not in the `.base` file, and follows Base renames. You can still drop cards onto a collapsed column.
+Each column header gets a chevron. Click it to collapse the column into a narrow strip showing its name and card count, and click the strip to expand it again. Collapsed state is saved per Base file and view in the plugin's data, not in the `.base` file, and follows Base renames and deletions. You can still drop cards onto a collapsed column.
 
 ### Manual card order
 

@@ -122,6 +122,13 @@ test('card limits add a column menu item only while they are on, and save the ty
   assert.deepEqual(f.plugin.settings.limits, { 'a.base\u0000Board': { Todo: 2 } });
 });
 
+test('a deleted Base file takes its saved state with it', async () => {
+  const f = await fixture({ limits: { 'a.base\u0000Board': { Todo: 2 } }, collapsed: { 'a.base\u0000Board': ['Todo'], 'b.base\u0000Board': ['Todo'] } });
+  for (const handler of f.app.vault.handlers.delete) handler({ path: 'a.base' });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual([f.plugin.savedData.limits, f.plugin.savedData.collapsed], [{}, { 'b.base\u0000Board': ['Todo'] }]);
+});
+
 test('open boards are drawn again when the day changes', async () => {
   const f = await fixture();
   f.plugin.install(f.view);

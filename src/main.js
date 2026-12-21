@@ -1,7 +1,7 @@
 import { Plugin, Menu, Modal, Notice, Platform, Scope, TFile, apiVersion, getFrontMatterInfo, parseYaml, setIcon } from 'obsidian';
 import { MIN_VERSION, supported, contextFor, planOrder, dropSlot, applyOrder, reorder } from './order.js';
 import { CompactLayout, slotForRows, boundaryForRows } from './layout.js';
-import { CollapsedStore, ColumnCollapse, groupKey, renameKeys } from './collapse.js';
+import { CollapsedStore, ColumnCollapse, dropKeys, groupKey, renameKeys } from './collapse.js';
 import { ScrollMemory } from './scroll.js';
 import { ColumnDates } from './dates.js';
 import { BoardDecor, decorOptions } from './decor.js';
@@ -51,6 +51,11 @@ export default class BasesBoardPlus extends Plugin {
       this.collapsedStore.rename(oldPath, file.path);
       const limits = { ...this.settings.limits };
       if (renameKeys(limits, oldPath, file.path)) void this.updateSettings(s => { s.limits = limits; });
+    }));
+    this.registerEvent(this.app.vault.on('delete', file => {
+      this.collapsedStore.forget(file.path);
+      const limits = { ...this.settings.limits };
+      if (dropKeys(limits, file.path)) void this.updateSettings(s => { s.limits = limits; });
     }));
     this.day = isoDate(new Date());
     // A computer that sleeps over midnight skips a single long timer, so the day is checked each minute.
