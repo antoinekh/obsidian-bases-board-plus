@@ -1,4 +1,4 @@
-import { Plugin, Menu, Modal, Notice, Platform, TFile, apiVersion, getFrontMatterInfo, parseYaml, setIcon } from 'obsidian';
+import { Plugin, Menu, Modal, Notice, Platform, Scope, TFile, apiVersion, getFrontMatterInfo, parseYaml, setIcon } from 'obsidian';
 import { MIN_VERSION, supported, contextFor, planOrder, dropSlot, applyOrder, reorder } from './order.js';
 import { CompactLayout, slotForRows, boundaryForRows } from './layout.js';
 import { CollapsedStore, ColumnCollapse, groupKey, renameKeys } from './collapse.js';
@@ -41,7 +41,7 @@ export default class BasesBoardPlus extends Plugin {
     this.buildModules();
     // Rules are read on every move, so settings changes never rebuild it.
     this.dates = new ColumnDates(view => this.boardSettings(view).columnDates);
-    this.CardModal = createCardModal(Modal, setIcon, Platform.isMobile);
+    this.CardModal = createCardModal(Modal, Scope, setIcon, Platform.isMobile);
     this.LimitModal = createLimitModal(Modal);
     this.BoardModal = createBoardModal(Modal);
     this.DateModal = createDateModal(Modal);

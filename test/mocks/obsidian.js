@@ -26,6 +26,10 @@ export class Modal {
   open() { this.onOpen(); }
   close() { this.onClose(); }
 }
+export class Scope {
+  constructor(parent) { this.parent = parent; this.keys = []; }
+  register(modifiers, key, func) { this.keys.push({ modifiers, key, func }); }
+}
 export const Platform = { isMobile: false };
 const menus = new WeakMap();
 export class Menu {

@@ -35,9 +35,15 @@ export function peekTarget(event, views, app) {
 // Parts of a rendered note that handle their own taps.
 const NOTE_CONTROLS = 'a, button, input, select, textarea, summary, audio, video, img, .clickable-icon, .interactive-child, [contenteditable="true"], .inline-title, .metadata-container, .collapse-indicator, .callout.is-collapsible > .callout-title';
 
-export function createCardModal(Modal, setIcon, isMobile) {
+export function createCardModal(Modal, Scope, setIcon, isMobile) {
   return class CardModal extends Modal {
-    constructor(app, file, onClosed = () => {}) { super(app); this.file = file; this.embed = null; this.onClosed = onClosed; }
+    constructor(app, file, onClosed = () => {}) {
+      super(app);
+      this.file = file; this.embed = null; this.onClosed = onClosed;
+      // A modal scope has no parent by default, which blocks the command hotkeys of the note editor, such as Ctrl+L.
+      this.scope = new Scope(app.scope);
+      this.scope.register([], 'Escape', this.onEscapeKey.bind(this));
+    }
     onOpen() {
       this.modalEl.addClass('bkt-card-modal');
       const actions = this.contentEl.createDiv('bkt-card-actions');

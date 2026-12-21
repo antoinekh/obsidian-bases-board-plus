@@ -36,6 +36,16 @@ test('no popup without the note embed, for non-markdown cards, or after selectin
   assert.equal(peekTarget(click(), [view], app), null);
 });
 
+// Same key routing as Obsidian: a key no handler of a scope takes goes to its parent scope.
+class Scope {
+  constructor(parent) { this.parent = parent; this.keys = []; }
+  register(modifiers, key, func) { this.keys.push({ modifiers: modifiers.join(','), key, func }); }
+  handleKey(event, info) {
+    const handler = this.keys.find(item => item.key === info.key && item.modifiers === info.modifiers);
+    return handler ? handler.func(event, info) : this.parent?.handleKey(event, info);
+  }
+}
+
 function popup({ mobile = false } = {}) {
   const element = () => {
     const el = { classes: [], children: [], listeners: {}, text: null,
@@ -45,13 +55,13 @@ function popup({ mobile = false } = {}) {
       addEventListener(type, callback) { this.listeners[type] = callback; }, empty() { this.children = []; } };
     return el;
   };
-  class Modal { constructor(app) { this.app = app; this.modalEl = element(); this.contentEl = element(); } open() { this.onOpen(); } close() { this.onClose(); } }
+  class Modal { constructor(app) { this.app = app; this.modalEl = element(); this.contentEl = element(); this.escapes = []; } open() { this.onOpen(); } close() { this.onClose(); } onEscapeKey(event) { this.escapes.push(event); } }
   const calls = [], opened = [];
   const embed = { editMode: null, load() { calls.push('load'); }, loadFile: async () => { calls.push('loadFile'); }, showEditor(point) { calls.push('showEditor'); embed.editMode = { point }; },
     destroyEditor(save) { calls.push('destroyEditor:' + save); }, unload() { calls.push('unload'); } };
   const app = { embedRegistry: { embedByExtension: { md: (options, file) => { calls.push('embed:' + file.path); assert.ok(options.containerEl); return embed; } } },
     workspace: { openLinkText: async (path, source, newLeaf) => { opened.push([path, newLeaf]); } } };
-  return { CardModal: createCardModal(Modal, () => {}, mobile), app, embed, calls, opened };
+  return { CardModal: createCardModal(Modal, Scope, () => {}, mobile), app, embed, calls, opened };
 }
 const settled = () => new Promise(resolve => setTimeout(resolve, 0));
 
@@ -73,6 +83,21 @@ test('the popup loads an editable embed, saves pending edits on close and can op
   const button = second.contentEl.children[0].children[0];
   button.listeners.click();
   assert.deepEqual(opened, [['items/B.md', false]]);
+});
+
+test('the popup passes command hotkeys to the app and keeps Esc for itself', () => {
+  const { CardModal, app } = popup();
+  const commands = [];
+  app.scope = new Scope();
+  app.scope.register(['Mod'], 'L', () => { commands.push('toggle-checklist-status'); return false; });
+  app.scope.register([], 'Escape', () => { commands.push('app-escape'); return false; });
+  const modal = new CardModal(app, { path: 'items/A.md' });
+
+  modal.scope.handleKey({}, { modifiers: 'Mod', key: 'L' });
+  const escape = {};
+  modal.scope.handleKey(escape, { modifiers: '', key: 'Escape' });
+  assert.deepEqual(commands, ['toggle-checklist-status']);
+  assert.deepEqual(modal.escapes, [escape]);
 });
 
 test('on mobile the popup opens without the editor, and tapping the note starts editing there', async () => {
@@ -102,7 +127,7 @@ test('on mobile the popup opens without the editor, and tapping the note starts 
 test('Esc leaves a Vim mode in the focused editor before it closes the popup', () => {
   const escapeKeyEvents = [];
   class Modal { constructor(app) { this.app = app; } onEscapeKey(event) { escapeKeyEvents.push(event); } }
-  const CardModal = createCardModal(Modal, () => {});
+  const CardModal = createCardModal(Modal, Scope, () => {});
   const modal = new CardModal({}, { path: 'items/A.md' });
   const vim = {}, editor = { cm: { cm: { state: { vim } } }, focused: true, hasFocus() { return this.focused; } };
 

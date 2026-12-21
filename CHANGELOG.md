@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Obsidian hotkeys, such as Ctrl+L to toggle a checkbox or Ctrl+B for bold, work in the card popup.
+
 ## 0.1.0
 
 - First release of Bases Board Plus, based on Bases Kanban Toolbox 1.0.2.
