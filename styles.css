@@ -1,6 +1,7 @@
 .bases-kanban-card.bkt-wrap .bases-kanban-card-property.mod-title .bases-kanban-card-line {
   white-space: normal;
-  line-height: 1.4;
+  --bkt-title-leading: 1.4;
+  line-height: var(--bkt-title-leading);
   height: auto;
   max-height: none;
   overflow-wrap: anywhere;
@@ -206,7 +207,7 @@ a.tag.bkt-tag-color {
 
 /* Checklist progress: only a title with a count keeps space for it, with the card margin of the labels after it. */
 .bases-kanban-card-property.mod-title .bases-kanban-card-line.bkt-has-progress {
-  padding-inline-end: calc(3.5em + var(--size-4-2));
+  padding-inline-end: calc(3.5 * var(--font-ui-smaller) + var(--size-4-2));
 }
 
 .bkt-progress {
@@ -214,6 +215,10 @@ a.tag.bkt-tag-color {
   inset-block-start: 0;
   inset-inline-end: var(--size-4-2);
   color: var(--text-faint);
+  /* The top padding and one title line of height keep the smaller count centered on the first line of the title. */
+  padding-block-start: inherit;
+  font-size: var(--font-ui-smaller);
+  line-height: calc(var(--font-ui-medium) * var(--bkt-title-leading, 1));
   font-weight: var(--font-normal);
   font-variant-numeric: tabular-nums;
   pointer-events: none;
