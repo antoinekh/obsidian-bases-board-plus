@@ -56,7 +56,7 @@ Enter a property under **Card color property**, for example `priority`. **Card c
 
 ### Checklist progress
 
-Turn on **Checklist progress** to show how many tasks of a card's note are done, such as `2/5`, at the end of the title. The count turns green when every task is done. A note without tasks shows no count. The count comes from Obsidian's metadata cache, so no file is read. A title with a count keeps a little space at its end for it, so the count never covers the title; other titles keep their full width. Off by default.
+Turn on **Checklist progress** to show how many tasks of a card's note are done, such as `2/5`, at the end of the title. Only `[x]` is done: a task with another mark, such as `[/]`, is open, and a cancelled `[-]` task is not counted. The count turns green when every task is done. A note without tasks shows no count. The count comes from Obsidian's metadata cache, so no file is read. A title with a count keeps a little space at its end for it, so the count never covers the title; other titles keep their full width. Off by default.
 
 ### Stale cards
 

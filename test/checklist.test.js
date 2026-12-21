@@ -2,8 +2,9 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { checklistCount, markProgress } from '../src/checklist.js';
 
-test('tasks are counted from the list items, and any mark but a space is done', () => {
-  assert.deepEqual(checklistCount({ listItems: [{ task: ' ' }, { task: 'x' }, { task: '/' }, {}, { task: undefined }] }), { done: 2, total: 3 });
+test('x is done, a cancelled task is not counted, and any other mark is open', () => {
+  assert.deepEqual(checklistCount({ listItems: [{ task: ' ' }, { task: 'x' }, { task: 'X' }, { task: '/' }, { task: '-' }, {}, { task: undefined }] }), { done: 2, total: 4 });
+  assert.deepEqual(checklistCount({ listItems: [{ task: '-' }] }), { done: 0, total: 0 });
   assert.deepEqual(checklistCount({}), { done: 0, total: 0 });
   assert.deepEqual(checklistCount(null), { done: 0, total: 0 });
 });

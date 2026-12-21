@@ -1,7 +1,8 @@
-// A space marks an open task; any other character marks a done one.
+const DONE = 'x', CANCELLED = '-';
+// A cancelled task is no work left, so it does not count; marks such as / for in progress are open tasks.
 export function checklistCount(cache) {
-  const tasks = (cache?.listItems || []).filter(item => item.task !== undefined);
-  return { done: tasks.filter(item => item.task !== ' ').length, total: tasks.length };
+  const tasks = (cache?.listItems || []).map(item => item.task?.toLowerCase()).filter(mark => mark !== undefined && mark !== CANCELLED);
+  return { done: tasks.filter(mark => mark === DONE).length, total: tasks.length };
 }
 // A title line with this class keeps free space at its end for the count.
 export const PROGRESS_SPACE = 'bkt-has-progress';
