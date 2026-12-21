@@ -180,6 +180,8 @@ Obsidian 1.14.0 or newer, on desktop and mobile. The plugin hooks into Kanban in
 
 From Community plugins in Obsidian, once the plugin is listed there.
 
+With [BRAT](https://github.com/TfTHacker/obsidian42-brat): add `antoinekh/obsidian-bases-board-plus` as a beta plugin.
+
 Manually: download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/antoinekh/obsidian-bases-board-plus/releases/latest) into `<vault>/.obsidian/plugins/bases-board-plus/`, then enable the plugin under Community plugins.
 
 ## Privacy
