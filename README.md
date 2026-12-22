@@ -137,7 +137,7 @@ views:
 
 The other settings, such as colors and card spacing, are the same on every board.
 
-![The Board settings dialog: the card color property is priority, the other fields show the global values in grey](img/board-settings.png)
+![The Board settings dialog: every field is empty and shows the global value in grey](img/board-settings.png)
 
 ## Settings
 
@@ -179,7 +179,7 @@ The other settings, such as colors and card spacing, are the same on every board
 
 The settings tab has one page per topic. These are the global settings; a board can change some of them under **Board settings**. The settings show up in Obsidian's settings search. Changing compact cards, fit columns to cards, collapsible columns or restore scroll position resets the remembered scroll positions on open boards.
 
-<img src="img/settings.png" alt="The Cards settings: hide when empty, hide property labels, card spacing sliders, date colors, date menu and the date color pickers" width="434">
+![The settings tab: eight pages, Card layout, Dates, Colors, Card details, Card actions, Columns, Card order and Board](img/settings.png)
 
 ## Requirements
 
