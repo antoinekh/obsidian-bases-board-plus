@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The settings are on eight pages by topic, such as Dates, Colors and Columns, instead of one long page.
+- The Date colors setting is now named Date property.
 - Obsidian hotkeys, such as Ctrl+L to toggle a checkbox or Ctrl+B for bold, work in the card popup.
 - The checklist count on a card title is 12 px, like the other small card texts, and is in line with the first line of the title.
 - Tag filter chips have the same text and background colors as the tags on the cards.

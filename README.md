@@ -32,11 +32,11 @@ Turn on **Hide property labels** to show only the values on a card, without the 
 
 ### Date colors
 
-Enter a date property under **Date colors**, for example `due`. On every card that shows it, a date of today or earlier is red, and a date in the next 4 days is orange; change the number under **Days ahead**, and the two colors with the **Late date color** and **Near date color** pickers. Turn on **Date backgrounds** to show these dates on a colored pill, and choose its colors with **Late date background** and **Near date background**; the default is a light tint of the date color, in light and dark themes. The delay follows the date, such as `today`, `tomorrow`, `in 3 days` or `2 days ago`. The property can be a note property, a formula that gives a date, or a file date. Cards in faded columns are finished, so their date is hidden. This needs compact cards; without them, the date shows with no color and no delay.
+Enter a date property under **Date property**, for example `due`. On every card that shows it, a date of today or earlier is red, and a date in the next 4 days is orange; change the number under **Days ahead**, and the two colors with the **Late date color** and **Near date color** pickers. Turn on **Date backgrounds** to show these dates on a colored pill, and choose its colors with **Late date background** and **Near date background**; the default is a light tint of the date color, in light and dark themes. The delay follows the date, such as `today`, `tomorrow`, `in 3 days` or `2 days ago`. The property can be a note property, a formula that gives a date, or a file date. Cards in faded columns are finished, so their date is hidden. This needs compact cards; without them, the date shows with no color and no delay.
 
 ### Date menu
 
-With a property under **Date colors**, right-click a card, or on mobile press and hold it, and choose **Set due** (the name of your property) to set it to **Today**, **Tomorrow**, **Next Monday** or **In 1 week**, without opening the note. **Pick a date…** opens a calendar on the current date, or on today when the note has none. **Clear** removes the date when the note has one. The date is written as `YYYY-MM-DD` in the note's properties. Formulas and file dates cannot be set, so they get no menu. Turn off **Date menu** to remove the item.
+With a property under **Date property**, right-click a card, or on mobile press and hold it, and choose **Set due** (the name of your property) to set it to **Today**, **Tomorrow**, **Next Monday** or **In 1 week**, without opening the note. **Pick a date…** opens a calendar on the current date, or on today when the note has none. **Clear** removes the date when the note has one. The date is written as `YYYY-MM-DD` in the note's properties. Formulas and file dates cannot be set, so they get no menu. Turn off **Date menu** to remove the item.
 
 ![The card menu with Set due open: Today, Tomorrow, Next Monday, In 1 week and Clear](img/date-menu.png)
 
@@ -123,7 +123,7 @@ Open a card in the board's tab and go Back, and you return to the same horizonta
 
 ### Board settings
 
-Right-click a column header and choose **Board settings** to give one board its own **Date colors** property, **Days ahead**, **Column dates**, **Faded columns**, **Card color property**, **Hide when empty** and **Property menu**. An empty field uses the global setting, shown in grey. The values are saved under the view in the board's `.base` file, so they follow renames, copies and sync, and you can also edit them there:
+Right-click a column header and choose **Board settings** to give one board its own **Date property**, **Days ahead**, **Column dates**, **Faded columns**, **Card color property**, **Hide when empty** and **Property menu**. An empty field uses the global setting, shown in grey. The values are saved under the view in the board's `.base` file, so they follow renames, copies and sync, and you can also edit them there:
 
 ```yaml
 views:
@@ -141,32 +141,30 @@ The other settings, such as colors and card spacing, are the same on every board
 
 ## Settings
 
-| Group | Setting | Default |
+| Page | Setting | Default |
 |---|---|---|
-| Cards | Compact cards | On |
-| Cards | Hide when empty | Empty |
-| Cards | Hide property labels | Off |
-| Cards | Card padding | 8 px |
-| Cards | Line spacing | 8 px |
-| Cards | Date colors | Empty |
-| Cards | Days ahead | 4 |
-| Cards | Date menu | On |
-| Cards | Late date color | Red, #e93147 |
-| Cards | Near date color | Orange, #ec7500 |
-| Cards | Date backgrounds | Off |
-| Cards | Late date background | Tint of the late date color |
-| Cards | Near date background | Tint of the near date color |
-| Cards | Tag filter | On |
-| Cards | Hide filtered cards | Off |
-| Cards | Card color property | Empty |
-| Cards | Checklist progress | Off |
-| Cards | Stale cards | Off |
-| Cards | Idle days | 14 |
-| Cards | Card click | Popup over the board |
-| Cards | Move to column | On |
-| Cards | Property menu | Empty |
-| Tag colors | One row per tag | None |
-| Card colors | One row per value | None |
+| Card layout | Compact cards | On |
+| Card layout | Hide when empty | Empty |
+| Card layout | Hide property labels | Off |
+| Card layout | Card padding | 8 px |
+| Card layout | Line spacing | 8 px |
+| Dates | Date property | Empty |
+| Dates | Days ahead | 4 |
+| Dates | Date menu | On |
+| Dates | Late date color | Red, #e93147 |
+| Dates | Near date color | Orange, #ec7500 |
+| Dates | Date backgrounds | Off |
+| Dates | Late date background | Tint of the late date color |
+| Dates | Near date background | Tint of the near date color |
+| Colors | Tag colors: one row per tag | None |
+| Colors | Card color property | Empty |
+| Colors | Card colors: one row per value | None |
+| Card details | Checklist progress | Off |
+| Card details | Stale cards | Off |
+| Card details | Idle days | 14 |
+| Card actions | Card click | Popup over the board |
+| Card actions | Move to column | On |
+| Card actions | Property menu | Empty |
 | Columns | Fit columns to cards | On |
 | Columns | Collapsible columns | On |
 | Columns | Column dates | Empty |
@@ -175,9 +173,11 @@ The other settings, such as colors and card spacing, are the same on every board
 | Card order | Manual card order | On |
 | Card order | Order property | `Position` |
 | Card order | Sort boards automatically | On |
-| Navigation | Restore scroll position | On |
+| Board | Tag filter | On |
+| Board | Hide filtered cards | Off |
+| Board | Restore scroll position | On |
 
-These are the global settings; a board can change some of them under **Board settings**. The settings show up in Obsidian's settings search. Changing compact cards, fit columns to cards, collapsible columns or restore scroll position resets the remembered scroll positions on open boards.
+The settings tab has one page per topic. These are the global settings; a board can change some of them under **Board settings**. The settings show up in Obsidian's settings search. Changing compact cards, fit columns to cards, collapsible columns or restore scroll position resets the remembered scroll positions on open boards.
 
 <img src="img/settings.png" alt="The Cards settings: hide when empty, hide property labels, card spacing sliders, date colors, date menu and the date color pickers" width="434">
 

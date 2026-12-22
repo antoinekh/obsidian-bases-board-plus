@@ -4,7 +4,7 @@ import { cleanLimits, formatMenuProperties, formatPairs, formatPropertyList, nor
 export const BOARD_KEY = 'boardPlus';
 const text = value => String(value ?? '').trim();
 export const BOARD_FIELDS = [
-  { key: 'dateProperty', name: 'Date colors', desc: 'The date property to color.', format: text, parse: text },
+  { key: 'dateProperty', name: 'Date property', desc: 'The date property to color.', format: text, parse: text },
   { key: 'soonDays', name: 'Days ahead', desc: 'How many days ahead a date gets the near date color.', format: text, parse: value => (text(value) === '' ? '' : Number(value)) },
   { key: 'columnDates', name: 'Column dates', desc: 'Column: property pairs, such as done: done.', format: formatPairs, parse: parsePairs },
   { key: 'fadedColumns', name: 'Faded columns', desc: 'Columns whose cards are faded.', format: formatPropertyList, parse: parseNameList },
